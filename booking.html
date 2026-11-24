@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f1f7fa">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="muyan-site-version" content="3.0.1">
+  <meta name="muyan-site-version" content="3.0.2">
   <title>这一次，拍什么？ · 慕言预约</title>
   <link rel="icon" href="images/rem-brand-avatar.webp" type="image/webp">
   <link rel="stylesheet" href="booking-app.css?v=3.0.1-2">
@@ -16,7 +16,8 @@
   <link rel="stylesheet" href="booking-details.css?v=3.0">
   <link rel="stylesheet" href="booking-plan.css?v=3.0">
   <script src="booking-details.js?v=3.0" defer></script>
-  <script src="booking-app.js?v=3.0.1-2" defer></script>
+  <script src="booking-slot-availability.js?v=3.0.2" defer></script>
+  <script src="booking-app.js?v=3.0.2-2" defer></script>
   <script src="booking-pickers.js?v=3.0" defer></script>
 </head>
 <body>
@@ -48,7 +49,7 @@
         <p id="eventFlowHint" class="field-help">提交排单后，请截图保存“这次的小计划”；添加慕言后，将计划图发来确认。</p>
         <div id="eventOptionChoices" class="session-choices" aria-label="选择漫展" hidden></div>
         <button id="openExhibition" class="exhibition-button" type="button" aria-expanded="true" aria-controls="exhibitionContent"><span><small>场照排单</small><strong id="eventOptionTitle">正在读取本场活动</strong></span><span class="expand-icon" aria-hidden="true">−</span></button>
-        <div id="exhibitionContent"><div class="event-intro"><p>选一个适合你的时段，把喜欢的角色带来。</p></div><div id="sessionChoices" class="session-choices" aria-label="漫展场次"></div><div class="table-heading"><h3 id="tableTitle">选择一场，看看时间安排</h3><button id="refreshTable" type="button" class="text-button">刷新时段 ↻</button></div><div class="legend"><span><i class="available"></i>可提交意向</span><span><i class="occupied"></i>已占用</span><span><i class="unavailable"></i>待开放</span></div><div id="timeTable" class="time-table" tabindex="0" role="region" aria-label="场照时间表" aria-live="polite"></div><p class="table-note">提交后请联系慕言确认，档期以双方沟通结果为准。</p></div>
+        <div id="exhibitionContent"><div class="event-intro"><p><strong id="eventDayGuide">选好日期后，再选择拍摄时段。</strong></p></div><div id="sessionChoices" class="session-choices" role="group" aria-label="漫展场次" aria-describedby="eventDayGuide"></div><div class="table-heading"><h3 id="tableTitle">选择一场，看看时间安排</h3><button id="refreshTable" type="button" class="text-button">刷新时段 ↻</button></div><div class="legend"><span><i class="available"></i>可提交意向</span><span><i class="occupied"></i>已占用</span><span><i class="unavailable"></i>待开放</span></div><div id="timeTable" class="time-table" tabindex="0" role="region" aria-label="场照时间表" aria-live="polite"></div><p id="eventHoldNote" class="table-note">提交排单申请后，请截图保存小计划，联系慕言确认实际排单。</p></div>
       </div>
       <p id="eventSelectionCount" class="event-selection-note" hidden>可选择多天，每天最多一个时段</p><div id="eventSelections" class="event-selections" aria-live="polite" hidden></div>
     </section>

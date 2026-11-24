@@ -301,7 +301,24 @@
       if(!visits.length&&!remove_visit_ids.length)throw Error('尚未修改内容，请先调整需要申请变更的信息。');
       return {change_mode:'request',visits,remove_visit_ids};
     }
-    return Object.freeze({ready,serialize,destroy(){alive=false;entries.forEach(entry=>{entry.generation++;entry.members?.destroy();entry.timeRange?.destroy();entry.locations?.destroy();});},refreshHistory(){
+    async function reselectSlots(conflicts){
+      const {slotKey,issueCopy}=window.MuyanSlotAvailability;
+      const blocked=new Map(conflicts.map(issue=>[slotKey(issue),issue])),affected=[];
+      for(const entry of active()){
+        const issue=blocked.get(slotKey(entry.value));
+        if(!issue)continue;
+        entry.value.event_slot_id='';entry.controls.event_slot_id.value='';
+        affected.push({entry,issue});
+      }
+      await Promise.all(affected.map(async ({entry,issue})=>{
+        await schedule(entry,true);
+        if(alive)entry.scheduleError.textContent=issueCopy(issue)+(entry.error?' '+entry.error:'');
+      }));
+      const first=affected[0]?.entry;
+      if(!alive||!first)return null;
+      return first.controls.event_slot_id.disabled?first.controls.event_id:first.controls.event_slot_id;
+    }
+    return Object.freeze({ready,serialize,reselectSlots,destroy(){alive=false;entries.forEach(entry=>{entry.generation++;entry.members?.destroy();entry.timeRange?.destroy();entry.locations?.destroy();});},refreshHistory(){
       let changed=false;
       entries.forEach(entry=>{if(!entry.isNew&&!entry.history&&pastVisit(entry.original)){changed=true;entry.history=true;entry.removed=false;entry.members?.setDisabled(true);entry.timeRange?.setDisabled(true);entry.locations?.setDisabled(true);entry.card.classList.add('is-history');entry.card.querySelectorAll('input,select,textarea,button').forEach(control=>control.disabled=true);entry.heading.textContent='已过预约时间 · 仅供查看';}});if(changed)signal();
     }});
