@@ -209,7 +209,7 @@
     $('summaryEffectRow').hidden=!effects;$('summaryEffect').textContent=$('effectsBrief').value.trim()||'等待填写后期效果';$('summaryNotesRow').hidden=!$('notes').value.trim();$('summaryNotes').textContent=$('notes').value.trim();$('summaryVenueRow').hidden=kind!=='portrait';$('summaryVenue').textContent=$('venueType').value==='studio'?'棚拍':'外景';
     $('summaryTimeLabel').textContent=kind==='snow'?'期望日期':'期望时间';
     $('summaryTime').textContent=kind==='event'?(schedule&&selectedSlot?schedule.session+' · '+schedule.date+' '+selectedSlot.start.slice(11,16)+'–'+selectedSlot.end.slice(11,16):'先选一个漫展时段'):kind==='snow'?($('snowDate').value||'选择一个期望日期'):($('portraitDate').value?$('portraitDate').value+' · '+$('portraitTime').value:'还可以慢慢安排');
-    $('summaryLocation').textContent=kind==='event'?'以群聊通知为准':kind==='snow'?(catalog?.snow.description||'主城出发 · 雪景地'):multiLocation()?'按下方地点顺序安排':$('location').value.trim()||'一起选个喜欢的地方';
+    $('summaryLocation').textContent=kind==='portrait'&&multiLocation()?'按下方地点顺序安排':window.MuyanPlanImage.locationCopy(kind==='portrait'?$('location').value:'',kind);
     $('summaryParticipantsRow').hidden=!['portrait','snow'].includes(kind)||peopleCount(kind)<2;
     $('summaryParticipants').textContent=['portrait','snow'].includes(kind)?peopleEditors[kind].value().map((person,index)=>(index+1)+'. '+(person.cn||'CN 待填写')+' / '+(person.character||'角色待填写')).join('\n'):'';
     $('summaryLocationsRow').hidden=kind!=='portrait'||!multiLocation();$('summaryLocations').textContent=locationEditor.value().map((value,index)=>(index+1)+'. '+(value||'地点 / 场景待填写')).join('\n');
@@ -238,8 +238,8 @@
     days.forEach((day,index)=>{
       const prefix='第 '+(index+1)+' 天 · ',participants=day.participants.map((person,personIndex)=>({cn:personIndex?person.cn:$('nickname').value.trim(),character:personIndex?person.character:day.character}));
       fields.push({label:prefix+'拍摄安排',value:(day.preferred_date||'日期待选择')+(kind==='portrait'?' · '+(day.preferred_time||'时间待选择'):'')},{label:prefix+'拍摄形式',value:(partyLabels[day.party_type]||'单人')+' · '+day.people+' 人'},{label:prefix+'出镜者 / 角色',value:participants.map((person,personIndex)=>(personIndex+1)+'. '+(person.cn||'CN 待填写')+' / '+(person.character||'角色待填写')).join('\n')});
-      if(kind==='portrait')fields.push({label:prefix+'外景 / 棚拍',value:day.venue_type==='studio'?'棚拍':'外景'},{label:prefix+'地点 / 场景顺序',value:day.addons.includes('multi_location_role')?day.location_plan.map((location,placeIndex)=>(placeIndex+1)+'. '+(location||'地点待填写')).join('\n'):day.location||'地点待沟通'},{label:prefix+'附加需求',value:day.addons.map(id=>catalog?.portrait_addons.find(item=>item.id===id)?.label||id).join('；')||'未选附加需求'});
-      else fields.push({label:prefix+'拍摄地点',value:catalog?.snow.description||'主城出发 · 雪景地'});
+      if(kind==='portrait')fields.push({label:prefix+'外景 / 棚拍',value:day.venue_type==='studio'?'棚拍':'外景'},{label:prefix+(day.addons.includes('multi_location_role')?'地点 / 场景顺序':'拍摄地点'),value:day.addons.includes('multi_location_role')?day.location_plan.map((location,placeIndex)=>(placeIndex+1)+'. '+(location||'地点待填写')).join('\n'):window.MuyanPlanImage.locationCopy(day.location)},{label:prefix+'附加需求',value:day.addons.map(id=>catalog?.portrait_addons.find(item=>item.id===id)?.label||id).join('；')||'未选附加需求'});
+      else fields.push({label:prefix+'拍摄地点',value:window.MuyanPlanImage.locationCopy(day.location,kind)});
       fields.push({label:prefix+'参考总价',value:referencePrice(kind,day)},{label:prefix+'备注',value:day.notes||'暂无补充'});
     });return fields;
   }
@@ -577,19 +577,8 @@
     return {nickname:$('nickname').value.trim(),...window.MuyanPlanImage.snapshot(document.querySelector('.submission .summary-card'))};
   }
   function renderReceiptPlan(receipt){
-    window.MuyanPlanImage.card($('receiptPlan'),{...receipt.plan,intent_number:displayIntentNumber(receipt),verification_code:window.MuyanPlanImage.codeOf(receipt)},{badge:'意向已收到'});
-    $('planSaveStatus').textContent=window.MuyanPlanImage.codeOf(receipt)?'请截图保存小计划及验证码；内容较长时，请使用长截图。':'这是本机保存的小计划，不含验证码；查询或修改时，请使用提交后保存的验证码重新验证。';
+    window.MuyanPlanImage.card($('receiptPlan'),{...receipt.plan,service:receipt.service,intent_number:displayIntentNumber(receipt),verification_code:window.MuyanPlanImage.codeOf(receipt)},{badge:'意向已收到'});
   }
-  function renderCredential(receipt){
-    const code=window.MuyanPlanImage.codeOf(receipt);
-    $('editCredential').hidden=!code;$('editCodeValue').textContent=code;
-  }
-  $('saveEditCredential').addEventListener('click',()=>{
-    const receipt=contactReceipt;if(!receipt)return;
-    const code=window.MuyanPlanImage.codeOf(receipt);if(!code)return;
-    const text='慕言预约验证凭证\nCN：'+receipt.nickname+'\n预约编号：'+displayIntentNumber(receipt)+'\n验证码：'+code+'\n请妥善保存，勿转发给他人。验证码可随小计划主动截图保存，不会自动保存在浏览器草稿或本机记录中。';
-    const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download='慕言预约验证凭证.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  });
   function finishCompletion(focus=true){
     clearTimeout(celebrationTimer);$('contactDialog').classList.remove('is-celebrating');if($('successCelebration').open)$('successCelebration').close();$('successCelebration').hidden=true;$('completionPetals').replaceChildren();$('contactResultBody').inert=false;
     if(focus&&$('contactDialog').open)$('closeContact').focus({preventScroll:true});
@@ -610,20 +599,17 @@
     dialog.dataset.state=state;
     if(!wasOpen){channel='qq';qqAccount='main';$('contactQQAccount').value='main';}
     $('contactSuccessIcon').hidden=!confirmed||Boolean(item?.preview);
-    $('contactReceiptNumber').hidden=!confirmed;
     $('contactNotification').hidden=!confirmed;
     $('contactPlanNext').hidden=!confirmed&&!fallbackPlan;
+    $('receiptManageLink').hidden=!confirmed||Boolean(item.preview);
+    $('savedReceiptCodeHint').hidden=!confirmed||Boolean(item.preview)||Boolean(window.MuyanPlanImage.codeOf(item));
     $('receiptPlan').setAttribute('aria-label',confirmed?'已提交的这次的小计划':'本次填写的小计划');
     $('retryContactConnection').hidden=state!=='connection'&&state!=='schedule';
     if(!confirmed){
-      $('receiptId').textContent='';
       $('receiptPlan').replaceChildren();
-      $('editCredential').hidden=true;
-      $('editCodeValue').textContent='';
       if(fallbackPlan){
         $('planNextTitle').textContent='本次填写的小计划';
         $('planSendHint').textContent='可以截图保存这次填写的内容，方便与慕言核对。';
-        $('planSaveStatus').textContent='';
         window.MuyanPlanImage.card($('receiptPlan'),fallbackPlan,{
           badge:state==='unconfirmed'?'提交待核对':'未提交',
           foot:'这是本次填写的内容，拍摄安排以慕言确认为准。'
@@ -643,9 +629,8 @@
     $('contactIntro').textContent=item.preview?'仅作本地预览，未发送或占用档期，可截图核对计划。':(item.slotHeld?'时段已为你保留，预约待慕言确认。':'')+nextStep;
     const note=effects?'制作效果、费用和交付安排，以双方沟通确认为准。':item.service==='event'?'提交意向不代表档期已确认。确认预约后，由慕言拉你进拍摄群；具体安排以群聊通知为准。':'提交意向不代表档期已确认，具体安排以沟通结果为准。';
     $('contactFooter').textContent=note+' 如需更正本次信息，请联系慕言调整原预约，无需重复提交。';
-    $('receiptId').textContent=displayIntentNumber(item);$('receiptCopyStatus').textContent='加好友请备注拍摄类型。';
     $('planNextTitle').textContent='截图保存计划图';
-    renderReceiptPlan(item);renderCredential(item);
+    renderReceiptPlan(item);
     showContactDialog('receipt',item);
     if(item===receipt)step(2);
     if(celebrate)celebrateCompletion();
@@ -670,11 +655,6 @@
     if(contactReceipt)$('planSendHint').textContent=contactReceipt.registrationFlow==='friend'?'请把小计划截图发到现有聊天，等慕言确认。':'添加慕言'+(qq?' QQ':'微信')+'后，请发送小计划截图。慕言看到预约后，也会主动联系你。';
   }
   async function copyContact(){const item=currentContact(),qq=channel==='qq';try{await navigator.clipboard.writeText(item.copy_value||item.number);$('copyStatus').textContent=(qq?'QQ 号':'微信号')+'已复制。';}catch{$('copyStatus').textContent='暂时无法自动复制，请手动复制上方号码。';}}
-  $('copyReceiptId').addEventListener('click',async()=>{
-    const number=$('receiptId').textContent;if(!number)return;
-    try{await navigator.clipboard.writeText(number);$('receiptCopyStatus').textContent='编号已复制。';}
-    catch{$('receiptCopyStatus').textContent='请手动复制上方编号。';}
-  });
   $('copyNumber').addEventListener('click',copyContact);$('copyButton').addEventListener('click',copyContact);
   $('contactQQAccount').addEventListener('change',()=>{qqAccount=$('contactQQAccount').value;renderContact();});
   $('contactQQ').addEventListener('click',()=>{channel='qq';renderContact();});$('contactWechat').addEventListener('click',()=>{channel='wechat';renderContact();});

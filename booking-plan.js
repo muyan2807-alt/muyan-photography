@@ -1,7 +1,7 @@
 /* One glass summary component for the form, submitted plan and customer lookup. */
 (() => {
   'use strict';
-  const formFields=[{"label":"所属作品 / IP","value":"等待填写作品","rowId":"summaryWorkRow","labelId":"","valueId":"summaryWork","hidden":true,"wide":false},{"label":"拍摄类型","value":"正片 · 单人","rowId":"","labelId":"summaryTypeLabel","valueId":"summaryType","hidden":false,"wide":false},{"label":"参考总价","value":"待沟通确认","rowId":"summaryPriceRow","labelId":"","valueId":"summaryPrice","hidden":true,"wide":false},{"label":"CN / 昵称","value":"等待填写 CN","rowId":"","labelId":"","valueId":"summaryNickname","hidden":false,"wide":false},{"label":"角色","value":"等待填写角色","rowId":"","labelId":"","valueId":"summaryRole","hidden":false,"wide":false},{"label":"每位出镜者 / 角色","value":"","rowId":"summaryParticipantsRow","labelId":"","valueId":"summaryParticipants","hidden":true,"wide":true},{"label":"地点 / 场景顺序","value":"","rowId":"summaryLocationsRow","labelId":"","valueId":"summaryLocations","hidden":true,"wide":true},{"label":"同行单主 / 角色","value":"等待填写同行信息","rowId":"summaryPartnerRow","labelId":"","valueId":"summaryPartner","hidden":true,"wide":false},{"label":"场照套餐","value":"等待选择套餐","rowId":"summaryPackageRow","labelId":"","valueId":"summaryPackage","hidden":true,"wide":false},{"label":"拍摄风格","value":"等待选择风格","rowId":"summaryStyleRow","labelId":"","valueId":"summaryStyle","hidden":true,"wide":false},{"label":"参加漫展","value":"等待选择漫展","rowId":"summaryEventRow","labelId":"","valueId":"summaryEvent","hidden":true,"wide":false},{"label":"期望时间","value":"还可以慢慢安排","rowId":"summaryTimeRow","labelId":"summaryTimeLabel","valueId":"summaryTime","hidden":false,"wide":false},{"label":"拍摄地点","value":"一起选个喜欢的地方","rowId":"summaryLocationRow","labelId":"","valueId":"summaryLocation","hidden":false,"wide":false},{"label":"附加需求","value":"","rowId":"summaryAddonsRow","labelId":"","valueId":"summaryAddons","hidden":true,"wide":false},{"label":"外景 / 棚拍","value":"","rowId":"summaryVenueRow","labelId":"","valueId":"summaryVenue","hidden":true,"wide":false},{"label":"效果需求","value":"","rowId":"summaryEffectRow","labelId":"","valueId":"summaryEffect","hidden":true,"wide":true},{"label":"备注","value":"","rowId":"summaryNotesRow","labelId":"","valueId":"summaryNotes","hidden":true,"wide":true}];
+  const formFields=[{"label":"所属作品 / IP","value":"等待填写作品","rowId":"summaryWorkRow","labelId":"","valueId":"summaryWork","hidden":true,"wide":false},{"label":"拍摄类型","value":"正片 · 单人","rowId":"","labelId":"summaryTypeLabel","valueId":"summaryType","hidden":false,"wide":false},{"label":"参考总价","value":"待沟通确认","rowId":"summaryPriceRow","labelId":"","valueId":"summaryPrice","hidden":true,"wide":false},{"label":"CN / 昵称","value":"等待填写 CN","rowId":"","labelId":"","valueId":"summaryNickname","hidden":false,"wide":false},{"label":"角色","value":"等待填写角色","rowId":"","labelId":"","valueId":"summaryRole","hidden":false,"wide":false},{"label":"每位出镜者 / 角色","value":"","rowId":"summaryParticipantsRow","labelId":"","valueId":"summaryParticipants","hidden":true,"wide":true},{"label":"地点 / 场景顺序","value":"","rowId":"summaryLocationsRow","labelId":"","valueId":"summaryLocations","hidden":true,"wide":true},{"label":"同行单主 / 角色","value":"等待填写同行信息","rowId":"summaryPartnerRow","labelId":"","valueId":"summaryPartner","hidden":true,"wide":false},{"label":"场照套餐","value":"等待选择套餐","rowId":"summaryPackageRow","labelId":"","valueId":"summaryPackage","hidden":true,"wide":false},{"label":"拍摄风格","value":"等待选择风格","rowId":"summaryStyleRow","labelId":"","valueId":"summaryStyle","hidden":true,"wide":false},{"label":"参加漫展","value":"等待选择漫展","rowId":"summaryEventRow","labelId":"","valueId":"summaryEvent","hidden":true,"wide":false},{"label":"期望时间","value":"还可以慢慢安排","rowId":"summaryTimeRow","labelId":"summaryTimeLabel","valueId":"summaryTime","hidden":false,"wide":false},{"label":"拍摄地点","value":"待沟通","rowId":"summaryLocationRow","labelId":"","valueId":"summaryLocation","hidden":false,"wide":false},{"label":"附加需求","value":"","rowId":"summaryAddonsRow","labelId":"","valueId":"summaryAddons","hidden":true,"wide":false},{"label":"外景 / 棚拍","value":"","rowId":"summaryVenueRow","labelId":"","valueId":"summaryVenue","hidden":true,"wide":false},{"label":"效果需求","value":"","rowId":"summaryEffectRow","labelId":"","valueId":"summaryEffect","hidden":true,"wide":true},{"label":"备注","value":"","rowId":"summaryNotesRow","labelId":"","valueId":"summaryNotes","hidden":true,"wide":true}];
   const element=(tag,className='',value='')=>{const node=document.createElement(tag);if(className)node.className=className;node.textContent=String(value??'');return node;};
   const hasWideLabel=label=>/出镜者|参与单主|参与者|人员名单|地点.*顺序|地点.*安排|场景.*顺序|效果需求|后期效果|^备注/.test(label);
   const isCodeField=field=>/^(?:查询验证码|四位验证码|验证码|查询码|修改码)$/.test(String(field?.label||'').replace(/^(?:D\s*\d+|第\s*\d+\s*天)\s*[·•:：|｜/／-]\s*/i,'').replace(/\s+/g,''));
@@ -15,6 +15,12 @@
     return '';
   }
   const peopleField=field=>/出镜者|参与者|参与单主|人员名单|同行.*角色|CN.*角色/i.test(field.label);
+  function locationCopy(value,service){
+    const place=String(value??'').trim();
+    if(place&&!['一起选个喜欢的地方','地点待沟通'].includes(place))return place;
+    return service==='event'?'以群聊通知为准':'待沟通';
+  }
+  const locationField=field=>/(?:^|[·:：])\s*(?:拍摄地点|期望地点|地点|地点(?:\s*[／/]\s*场景)?顺序|场景顺序)\s*$/.test(field.label);
   function card(root,input={},options={}){
     const form=options.form===true;
     let fields=(form?formFields:(Array.isArray(input.sourceFields)?input.sourceFields:Array.isArray(input.fields)?input.fields:[])).map(field=>({...field}));
@@ -25,6 +31,10 @@
       const service=input.service_label||input.serviceLabel||({portrait:'正片拍摄',snow:'雪景拍摄',event:'场照拍摄',effects:'后期 / 特效'})[input.service];
       if(service&&!fields.some(field=>/^(?:拍摄类型|服务类型)$/.test(field.label)))fields.unshift({label:'拍摄类型',value:service});
       if(input.nickname&&!fields.some(field=>/^(?:CN\s*\/\s*昵称|CN|昵称)$/i.test(field.label)))fields.push({label:'CN / 昵称',value:input.nickname});
+      fields.forEach(field=>{if(locationField(field))field.value=locationCopy(field.value,input.service);});
+      if(['portrait','snow','event'].includes(input.service)&&!fields.some(locationField)){
+        fields.push({label:'拍摄地点',value:locationCopy(visit.location,input.service)});
+      }
     }
     root.replaceChildren();root.classList.add('plan-card');
     const head=element('div','summary-heading plan-head'),spark=element('span','summary-spark','✧'),copy=element('div','plan-heading-copy');spark.setAttribute('aria-hidden','true');
@@ -60,7 +70,7 @@
     });
     return {fields,foot:root.querySelector('.summary-foot')?.textContent||''};
   }
-  window.MuyanPlanImage=Object.freeze({card,snapshot,codeOf});
+  window.MuyanPlanImage=Object.freeze({card,snapshot,codeOf,locationCopy});
   const formCard=document.querySelector('.submission .summary-card');
   if(formCard)card(formCard,{}, {form:true,subtitle:'提交前，再看一眼这份期待。'});
 })();

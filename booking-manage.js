@@ -16,7 +16,7 @@
     const join=fn=>items.map(value=>(event?value.session+'：':'')+fn(value)).join('\n');
     const fallback=[{label:'拍摄类型',value:(booking.service_label||'拍摄意向')+(event?' · '+items.length+' 天':items[0]?.party_type?' · '+(parties[items[0].party_type]||''):'' )},{label:'CN / 昵称',value:booking.nickname},{label:'角色',value:join(value=>value.character)}];
     if(event)fallback.push({label:'参加漫展',value:[...new Set(items.map(value=>value.title).filter(Boolean))].join('；')},{label:'场照套餐',value:join(value=>value.package_label||'以原预约为准')});
-    if(!effects)fallback.push({label:'期望时间',value:join(value=>[value.date,value.time_label||value.preferred_time].filter(Boolean).join(' · '))},{label:'拍摄地点',value:event?'以群聊通知为准':snow?'主城出发 · 雪景地':items[0]?.location||'一起选个喜欢的地方'});
+    if(!effects)fallback.push({label:'期望时间',value:join(value=>[value.date,value.time_label||value.preferred_time].filter(Boolean).join(' · '))},{label:'拍摄地点',value:window.MuyanPlanImage.locationCopy(items[0]?.location,booking.service)});
     if(!event&&!effects&&!(booking._dailyProjection&&booking._sourceVisitCount>1&&!Number.isFinite(booking.reference_total)))fallback.splice(1,0,{label:'参考总价',value:Number.isFinite(booking.reference_total)?booking.reference_total+' 元'+(snow&&items[0]?.party_type==='double'?'／两人':''):booking.reference_price_label||'以原预约及沟通为准'});
     const fields=Array.isArray(booking.plan?.fields)&&booking.plan.fields.length?booking.plan.fields.filter(value=>value&&typeof value.label==='string'&&typeof value.value==='string'):fallback;
     if(!event&&!effects&&!(booking._dailyProjection&&booking._sourceVisitCount>1)&&Number.isFinite(booking.reference_total)&&!fields.some(field=>/参考(?:总价|费用)|原报价/.test(field.label))){

@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f1f7fa">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="muyan-site-version" content="3.0.3">
+  <meta name="muyan-site-version" content="3.0.4">
   <title>这一次，拍什么？ · 慕言预约</title>
   <link rel="icon" href="images/rem-brand-avatar.webp" type="image/webp">
-  <link rel="stylesheet" href="booking-app.css?v=3.0.3-2">
-  <link rel="stylesheet" href="booking-customer.css?v=3.0">
+  <link rel="stylesheet" href="booking-app.css?v=3.0.4">
+  <link rel="stylesheet" href="booking-customer.css?v=3.0.4">
   <script src="booking-config.js?v=3.0" defer></script>
   <script src="booking-storage.js?v=3.0" defer></script>
-  <script src="booking-plan.js?v=3.0" defer></script>
+  <script src="booking-plan.js?v=3.0.4" defer></script>
   <link rel="stylesheet" href="booking-details.css?v=3.0">
   <link rel="stylesheet" href="booking-plan.css?v=3.0">
   <script src="booking-details.js?v=3.0.3" defer></script>
   <script src="booking-slot-availability.js?v=3.0.2" defer></script>
-  <script src="booking-app.js?v=3.0.3-2" defer></script>
+  <script src="booking-app.js?v=3.0.4" defer></script>
   <script src="booking-pickers.js?v=3.0.3" defer></script>
 </head>
 <body>
@@ -104,12 +104,10 @@
   <button id="closeContact" class="dialog-close" type="button" aria-label="关闭联系方式">×</button>
   <div class="result-heading"><div id="contactSuccessIcon" class="success-icon" aria-hidden="true" hidden><svg viewBox="0 0 32 32" width="27" height="27" fill="none"><path d="m8 16 5 5 11-12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2 id="successTitle">联系慕言</h2></div>
   <p id="contactIntro" class="dialog-intro"></p>
-  <p id="contactReceiptNumber" class="receipt" hidden>意向编号 <span id="receiptId"></span> <button id="copyReceiptId" class="text-button" type="button">复制编号</button><small id="receiptCopyStatus" role="status">加好友请备注拍摄类型。</small></p>
   <div class="contact-tabs" aria-label="选择联系渠道"><button id="contactQQ" type="button" class="active" aria-pressed="true">QQ 联系</button><button id="contactWechat" type="button" aria-pressed="false">微信联系</button></div>
   <div class="contact-content"><label id="contactQQAccountField" class="contact-account-label" for="contactQQAccount">选择 QQ 账号<select id="contactQQAccount"><option value="main">QQ 大号 · 2745867337</option><option value="small">QQ 小号（备用） · 2389375218</option></select></label><div class="qr-frame"><img id="contactQR" width="220" height="220" alt="慕言的 QQ 二维码"></div><p id="contactKind" class="contact-kind">QQ 大号</p><button id="copyNumber" class="contact-number" type="button" title="点击复制号码">2745867337<span>点击复制 ↗</span></button><p id="copyStatus" role="status" class="copy-status"></p><button id="copyButton" class="primary copy-button" type="button">复制 QQ 号</button><p id="contactHelp" class="contact-help">复制号码后打开 QQ 搜索，或用 QQ 扫码添加。</p><p id="qqAddHelp" class="contact-callout">QQ 大号若添加不上：点击“查看详情”，向下滑动，等待几秒后再继续添加；也可切换 QQ 小号。</p></div>
   <p id="contactNotification" class="contact-notification" hidden>默认通过 QQ 联系你，消息可能在“过滤通知”里，麻烦留意查看。</p>
-  <section id="editCredential" class="edit-credential" hidden><h3>你的四位验证码</h3><code id="editCodeValue"></code><p>请妥善保存；修改预约时需验证。此码可随小计划截图保存，不会自动保存在本机草稿或记录中。</p><button id="saveEditCredential" type="button" class="secondary">保存验证凭证</button><a href="booking-manage.html" class="booking-manage-link">查询／修改我的预约 ↗</a></section>
-  <section id="contactPlanNext" class="plan-next" aria-labelledby="planNextTitle" hidden><h3 id="planNextTitle">截图保存计划图</h3><p id="planSendHint">添加慕言 QQ 后，请将计划图截图发给他。慕言看到后，也会主动联系你。</p><p id="planSaveStatus" class="plan-save-status" role="status" aria-live="polite"></p><section id="receiptPlan" class="summary-card receipt-plan" aria-label="已提交的这次的小计划"></section></section>
+  <section id="contactPlanNext" class="plan-next" aria-labelledby="planNextTitle" hidden><h3 id="planNextTitle">截图保存计划图</h3><p id="planSendHint">添加慕言 QQ 后，请将计划图截图发给他。慕言看到后，也会主动联系你。</p><section id="receiptPlan" class="summary-card receipt-plan" aria-label="已提交的这次的小计划"></section><p id="savedReceiptCodeHint" class="field-help" hidden>本机小计划未保留验证码，请用提交时保存的验证码查询。</p><a id="receiptManageLink" class="booking-manage-link receipt-manage-link" href="booking-manage.html" hidden>查询／修改我的预约 ↗</a></section>
   <button id="retryContactConnection" type="button" class="secondary" hidden>重新连接预约服务</button>
   <p id="contactFooter" class="dialog-foot">档期与费用以双方沟通确认为准。</p><a class="result-home-link home-link" data-booking-return href="./#top">进入官网 <span aria-hidden="true">↗</span></a>
   </div>
