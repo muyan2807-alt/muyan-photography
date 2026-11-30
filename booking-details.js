@@ -17,6 +17,7 @@
       input.type='text';input.dataset.picker='time';input.id=idPrefix+(index?'-end':'-start');input.maxLength=5;input.inputMode='none';input.autocomplete='off';input.placeholder='点选时间';input.required=required;input.disabled=disabled;
       label.append(input);grid.append(label);return input;
     });
+    const [startInput,endInput]=inputs;startInput.dataset.timeRangeNext=endInput.id;
     host.append(grid,legacy);let previous='';
     function current(){const a=normalizeTime(inputs[0].value),b=normalizeTime(inputs[1].value);return a&&b&&b>a?a+'–'+b:'';}
     function validate(){
@@ -26,12 +27,19 @@
       inputs[1].dataset.timeMin=start;
       legacy.hidden=!previous;legacy.textContent=previous?'原意向：'+previous+'。请重新点选开始与结束时间。':'';
     }
-    function emit(){previous='';validate();onChange?.(current());}
-    inputs.forEach(input=>{input.addEventListener('input',emit);input.addEventListener('blur',()=>{const normalized=normalizeTime(input.value);if(normalized&&input.value!==normalized){input.value=normalized;emit();}});});
-    function setValue(raw){
+    function emit(event){
+      if(event?.target===startInput){
+        const start=normalizeTime(startInput.value),end=normalizeTime(endInput.value);
+        if(start&&end&&end<=start)endInput.value='';
+      }
+      previous='';validate();onChange?.(current());
+    }
+    inputs.forEach(input=>{input.addEventListener('input',emit);input.addEventListener('blur',()=>{const normalized=normalizeTime(input.value);if(normalized&&input.value!==normalized){input.value=normalized;emit({target:input});}});});
+    function setValue(raw,partsFromDraft={}){
       const parts=String(raw||'').split(/\s*[–—~～至]\s*/);if(parts.length===1&&/^\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}$/.test(String(raw)))parts.splice(0,1,...String(raw).split(/\s*-\s*/));
       const start=parts.length===2?normalizeTime(parts[0]):'',end=parts.length===2?normalizeTime(parts[1]):'';
-      inputs[0].value=start;inputs[1].value=end;previous=raw&&(!start||!end)?String(raw).slice(0,100):'';validate();
+      startInput.value=normalizeTime(partsFromDraft.start)||start;endInput.value=normalizeTime(partsFromDraft.end)||end;
+      previous=raw&&(!start||!end)?String(raw).slice(0,100):'';validate();
     }
     setValue(value);
     return Object.freeze({value:current,setValue,setDisabled(state){inputs.forEach(input=>input.disabled=Boolean(state));validate();},destroy(){host.replaceChildren();}});

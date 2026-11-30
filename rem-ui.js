@@ -1,41 +1,4 @@
 /* Muyan 2.0 visual controls and social code viewer. */
-// Equalize adjacent descriptions using their actual wrapped text, including older QQ engines.
-(()=>{
-  const grid=document.querySelector('.cz-price-grid');
-  if(!grid)return;
-  let frame=0,lastWidth=0;
-  const sync=()=>{
-    frame=0;
-    if(!grid.getClientRects().length)return;
-    const cards=[...grid.querySelectorAll('.price-card')];
-    cards.forEach(card=>card.querySelectorAll('.tier').forEach(el=>el.style.minHeight='0'));
-    for(const selector of ['.price-card>h4','.price-card>.ver']){
-      const rows=[...grid.querySelectorAll(selector)];
-      rows.forEach(el=>el.style.minHeight='0');
-      for(let i=0;i<rows.length;i+=2){
-        const pair=rows.slice(i,i+2),height=Math.max(...pair.map(el=>el.getBoundingClientRect().height));
-        pair.forEach(el=>el.style.minHeight=height+'px');
-      }
-    }
-    for(let i=0;i<cards.length;i+=2){
-      const left=[...cards[i].querySelectorAll('.tier')],right=[...cards[i+1].querySelectorAll('.tier')];
-      left.forEach((row,j)=>{
-        if(!right[j])return;
-        const height=Math.max(row.getBoundingClientRect().height,right[j].getBoundingClientRect().height);
-        row.style.minHeight=right[j].style.minHeight=height+'px';
-      });
-    }
-  };
-  const schedule=()=>{if(!frame)frame=requestAnimationFrame(sync)};
-  document.querySelectorAll('.price-tab').forEach(el=>el.addEventListener('click',schedule));
-  addEventListener('resize',schedule,{passive:true});
-  if('ResizeObserver'in window)new ResizeObserver(entries=>{
-    const width=entries[0].contentRect.width;
-    if(width!==lastWidth){lastWidth=width;schedule()}
-  }).observe(grid);
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule);
-  schedule();
-})();
 /* Progressive visual enhancement only; gallery selection and navigation remain native. */
 (()=>{
   const drawings={

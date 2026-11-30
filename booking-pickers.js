@@ -44,7 +44,19 @@
   window.addEventListener('resize',schedulePlacement,{passive:true});
   window.addEventListener('scroll',event=>{if(!dialog.contains(event.target))schedulePlacement();},{capture:true,passive:true});
   window.visualViewport?.addEventListener('resize',schedulePlacement,{passive:true});window.visualViewport?.addEventListener('scroll',schedulePlacement,{passive:true});
-  function choose(value){if(!source||source.disabled)return;const input=source;input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));refresh(input);close();}
+  function choose(value){
+    if(!source||source.disabled)return;
+    const input=source;input.value=value;
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+    const next=document.getElementById(input.dataset.timeRangeNext||'');
+    if(next&&!next.disabled&&controls.has(next)){
+      open(next);
+      refresh();
+      return;
+    }
+    refresh(input);close();
+  }
   function renderOptions(){
     body.replaceChildren();let group='';
     for(const option of source.options){
@@ -81,18 +93,25 @@
   const pad=value=>String(value).padStart(2,'0');
   function renderTime(){
     body.replaceChildren();
-    const min=source.dataset.timeMin||'',value=pad(timeDraft.hour)+':'+pad(timeDraft.minute),valid=!min||value>min;
+    const min=source.dataset.timeMin||'',value=pad(timeDraft.hour)+':'+pad(timeDraft.minute),startsRange=Boolean(source.dataset.timeRangeNext);
+    const valid=(!min||value>min)&&(!startsRange||value<'23:59');
     const preview=document.createElement('p');preview.className='picker-time-value';preview.textContent=value;
-    const hint=document.createElement('p');hint.className='picker-time-hint';hint.textContent=min?'请选择晚于 '+min+' 的结束时间':'分别点选小时和分钟';
+    const hint=document.createElement('p');hint.className='picker-time-hint';hint.textContent=min?'请选择晚于 '+min+' 的结束时间':startsRange?'确认开始时间后，继续选择结束时间。':'分别点选小时和分钟';
     body.append(preview,hint);
     const columns=document.createElement('div');columns.className='picker-time-columns';
     for(const [kind,count,label] of [['hour',24,'小时'],['minute',60,'分钟']]){
       const group=document.createElement('section'),heading=document.createElement('h3'),list=document.createElement('div');
       heading.textContent=label;group.className='picker-time-column';list.className='picker-time-grid';list.setAttribute('role','group');list.setAttribute('aria-label',label);
       for(let number=0;number<count;number++){
+        const optionTime=kind==='hour'?pad(number)+':59':pad(timeDraft.hour)+':'+pad(number);
+        if(min&&optionTime<=min||startsRange&&kind==='minute'&&optionTime==='23:59')continue;
         const button=document.createElement('button');button.type='button';button.className='picker-time-option';button.textContent=pad(number);button.dataset.timePart=kind;button.dataset.timeNumber=String(number);button.setAttribute('aria-label',pad(number)+(kind==='hour'?' 点':' 分'));button.setAttribute('aria-pressed',String(timeDraft[kind]===number));
-        button.disabled=Boolean(min&&(kind==='hour'?pad(number)+':59'<=min:pad(timeDraft.hour)+':'+pad(number)<=min));
-        button.addEventListener('click',()=>{timeDraft[kind]=number;timeDraft.focus=kind;renderTime();});list.append(button);
+        button.addEventListener('click',()=>{
+          timeDraft[kind]=number;
+          if(kind==='hour'&&min&&pad(number)+':'+pad(timeDraft.minute)<=min)timeDraft.minute=Number(min.slice(3))+1;
+          if(startsRange&&timeDraft.hour===23&&timeDraft.minute===59)timeDraft.minute=58;
+          timeDraft.focus=kind;renderTime();
+        });list.append(button);
       }
       group.append(heading,list);columns.append(group);
     }
@@ -109,7 +128,9 @@
       const value=input.value||input.min||dateString(new Date()),parts=value.split('-').map(Number);month=new Date(parts[0],parts[1]-1,1);renderCalendar();
     }else if(time){
       const value=/^\d{2}:\d{2}$/.test(input.value)?input.value:input.dataset.timeMin||'09:00',parts=value.split(':').map(Number);
-      let minutes=parts[0]*60+parts[1];if(!input.value&&input.dataset.timeMin)minutes=Math.min(minutes+60,1439);
+      let minutes=parts[0]*60+parts[1];
+      const min=input.dataset.timeMin;
+      if(min&&(!input.value||input.value<=min))minutes=Math.min(Number(min.slice(0,2))*60+Number(min.slice(3))+1,1439);
       timeDraft={hour:Math.floor(minutes/60),minute:minutes%60,focus:''};renderTime();
     }else renderOptions();
     if(!dialog.open)dialog.showModal();

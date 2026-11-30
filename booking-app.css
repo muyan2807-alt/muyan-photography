@@ -175,3 +175,20 @@ input[type=checkbox].field-invalid{outline:2px solid #bd6c68;outline-offset:2px;
 }
 #contactDialog:not([data-state="receipt"]) .result-heading { min-height: 35px; }
 #contactDialog [hidden] { display: none !important; }
+.registration-choice{margin-top:16px}
+.registration-choice .field-title{font-size:13px;font-weight:650;color:#476c82}
+.registration-choice .event-flow{margin-block:0 6px}
+.registration-choice .event-flow button{min-height:44px;padding:8px 11px}
+.steps.booking-guide li{align-items:center}
+.service-day-panel{margin:0 0 14px}
+.service-day-add{margin-top:8px;padding:8px 10px;border:1px solid #dce9f0;border-radius:10px}
+.service-day-add summary{cursor:pointer;color:#356681;font-weight:650;font-size:13px;min-height:30px;line-height:30px}
+.service-day-actions{display:flex;gap:6px 10px;flex-wrap:wrap;padding:3px 0}
+.service-day-actions p{flex-basis:100%;margin:0}
+.event-continue{display:inline-flex;align-items:center;min-height:44px;margin-top:10px}
+.receipt .text-button{margin-inline-start:6px}
+.change-summary-list{display:grid;gap:10px;margin:10px 0}
+.change-summary-list div{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,2.2fr);gap:6px 12px;align-items:baseline}
+.change-summary-list dt,.change-summary-list dd{margin:0;overflow-wrap:anywhere}
+.change-summary-list dd{font-weight:650}
+.pending-plan-details>summary{cursor:pointer;padding:9px 0;color:#365f7b;font-weight:650}

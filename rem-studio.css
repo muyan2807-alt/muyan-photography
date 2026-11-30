@@ -294,3 +294,17 @@ html:not(.interactive-ready) .price-panel,html:not(.interactive-ready) .note-pan
   .social-code-art{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px)}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1!important;transform:none!important}}
+.nav-booking-actions{display:flex;align-items:center;gap:8px;flex:none}
+.nav-lookup-link{display:inline-flex;align-items:center;min-height:44px;padding:6px 9px;border-radius:12px;color:#385f79;font-size:13px;font-weight:650;white-space:nowrap}
+.nav-lookup-link:hover,.nav-lookup-link:focus-visible{background:#e0f0fa}
+@media(max-width:720px){
+  .nav-booking-actions{gap:3px}
+  .nav-lookup-link{padding-inline:5px;font-size:12px}
+  .nav-inner .nav-booking-link{padding-inline:8px;font-size:12px}
+  .nav-booking-prefix,.nav-booking-arrow{display:none}
+}
+@media(max-width:360px){
+  .nav-inner>.brand{font-size:13px;gap:5px}
+  .nav-inner>.brand .brand-emblem{width:27px;height:27px}
+  .nav-booking-actions{gap:0}
+}

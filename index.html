@@ -85,7 +85,7 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
 <link rel="stylesheet" href="entry-motion.css?v=3.0" fetchpriority="high">
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1a8183bf36274076bf25a117293b9989"}'></script><!-- End Cloudflare Web Analytics -->
 <title>慕言·次元映像 | 正片·场照·特效</title>
-<meta name="muyan-site-version" content="3.0.2">
+<meta name="muyan-site-version" content="3.0.3">
 <meta name="muyan-design-revision" content="20261118-local-marketing-3.0">
 <meta name="description" content="慕言·次元映像，重庆 COS 摄影。浏览正片、场照与特效作品，了解拍摄价格、拍摄须知，通过 QQ 或微信沟通约拍。">
 <link rel="canonical" href="https://muyancos.cn/">
@@ -101,15 +101,15 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
 <meta property="og:image:alt" content="慕言的蕾姆主题 COS 摄影作品">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9D%84%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="preload" as="image" href="images/rem-anime-hero-hq.webp" imagesrcset="images/responsive/hero-768-0c8b187f6b83.webp 768w, images/responsive/hero-1280-6da5c670e85c.webp 1280w, images/rem-anime-hero-hq.webp 2048w" imagesizes="(max-width: 350px) and (max-height: 700px) 208px, (max-width: 720px) and (max-height: 700px) 240px, (max-width: 720px) calc(100vw - 32px), (max-width: 1240px) calc(100vw - 80px), 1160px" type="image/webp" fetchpriority="high">
-<link rel="stylesheet" href="rem-studio.css?v=3.0">
+<link rel="stylesheet" href="rem-studio.css?v=3.0.3">
 <link rel="stylesheet" href="compact-layout.css?v=3.0">
 <link rel="stylesheet" href="glass-sections.css?v=3.0">
-<link rel="stylesheet" href="booking.css?v=3.0">
+<link rel="stylesheet" href="booking.css?v=3.0.3">
 <link rel="stylesheet" href="booking-customer.css?v=3.0">
 <link rel="stylesheet" href="booking-details.css?v=3.0">
 <link rel="stylesheet" href="mobile-refinements.css?v=3.0">
 <link rel="stylesheet" href="glass-motion.css?v=3.0">
-<link rel="stylesheet" href="marketing-pricing.css?v=3.0">
+<link rel="stylesheet" href="marketing-pricing.css?v=3.0.3-7">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://muyancos.cn/#website","url":"https://muyancos.cn/","name":"慕言·次元映像","inLanguage":"zh-CN","publisher":{"@id":"https://muyancos.cn/#photographer"}},{"@type":"Person","@id":"https://muyancos.cn/#photographer","name":"慕言","url":"https://muyancos.cn/","jobTitle":"COS摄影师"},{"@type":"Service","@id":"https://muyancos.cn/#photography-service","name":"重庆COS摄影与后期服务","url":"https://muyancos.cn/#price","serviceType":["正片摄影","漫展场照","特效与合成后期"],"provider":{"@id":"https://muyancos.cn/#photographer"},"areaServed":{"@type":"City","name":"重庆"},"description":"提供正片、漫展场照、特效与合成后期服务，具体拍摄地点与档期以每次通知及双方沟通确认为准。"}]}
 </script>
@@ -132,13 +132,16 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
   <div class="nav-inner">
     <a href="#top" class="brand"><span class="brand-emblem" aria-hidden="true"><img src="images/rem-brand-avatar.webp" width="512" height="512" alt=""></span>慕言的 COS 摄影</a>
     <ul class="nav-links" id="navLinks" aria-label="主要导航">
-      <li><a href="#works">例图</a></li>
+      <li><a href="#works">客单</a></li>
       <li><a href="#price">价格</a></li>
-      <li><a href="#notes">拍摄须知</a></li>
-      <li><a href="#contact">联系方式</a></li>
+      <li><a href="#notes">须知</a></li>
+      <li><a href="#contact">联系</a></li>
     </ul>
     <button class="burger" id="burger" aria-label="打开菜单" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
-    <a class="nav-booking-link booking-button" href="booking.html" aria-label="前往预约或排单">前往预约/排单<span aria-hidden="true">↗</span></a>
+    <div class="nav-booking-actions">
+      <a class="nav-lookup-link" href="booking-manage.html" aria-label="查询或修改预约">查预约</a>
+      <a class="nav-booking-link booking-button" href="booking.html" aria-label="前往预约或排单"><span><span class="nav-booking-prefix">前往</span>预约/排单</span><span class="nav-booking-arrow" aria-hidden="true">↗</span></a>
+    </div>
   </div>
 </nav>
 
@@ -153,7 +156,7 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
     <span class="hero-rem" aria-hidden="true"><img src="images/rem-brand-avatar.webp" width="512" height="512" alt=""><i class="rem-bow"></i></span>
     <span class="hero-star star-one" aria-hidden="true">✧</span><span class="hero-star star-two" aria-hidden="true">✧</span>
   </div>
-  <div class="hero-tail"><p class="site-update">网站更新于 <time datetime="2026-11-25">2026年11月25日</time></p><a href="#works" class="scroll-hint">向下滚动 <span aria-hidden="true">↓</span></a></div>
+  <div class="hero-tail"><p class="site-update">网站更新于 <time datetime="2026-11-30">2026年11月30日</time></p><a href="#works" class="scroll-hint">向下滚动 <span aria-hidden="true">↓</span></a></div>
 </header>
 <main>
   <div class="service-intro service-lead">
@@ -164,8 +167,7 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
   <section id="works">
 <header class="section-heading">
     <div class="sec-head reveal">
-      <h2>客单展示</h2>
-      <p>点击选项，切换查看 正片 / 场照 / 特效 例图</p>
+      <h2>客单例图</h2>
       <p class="works-authorship" id="worksAuthorship" aria-live="polite">正片分类：所有图片均由本人拍摄，特效／合成及后期均为本人制作，无他人后期参与！</p>
     </div>
     <div class="works-tabs reveal">
@@ -207,7 +209,6 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
 <header class="section-heading">
     <div class="sec-head reveal">
       <h2>拍摄价格</h2>
-      <p>点击选项查看 正片 / 场照 / 后期与特效价格</p>
     </div>
     <div class="price-tabs reveal">
       <button type="button" class="price-tab active" data-p="zp">📸 正片价格</button>
@@ -269,79 +270,92 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
       <div class="price-booking-actions"><a class="booking-button price-booking-link" href="booking.html?type=portrait&amp;from=price">填写正片预约意向<span aria-hidden="true">↗</span></a><a class="price-contact-link" href="#contact" data-booking-open aria-haspopup="dialog" aria-controls="bookingModal">有疑问？联系咨询</a></div>
     </div>
     <div class="price-panel" id="price-cz">
-      <div class="price-wrap">
-        <div class="price-grid cz-price-grid">
-          <div class="price-card reveal" data-marketing-card="single-basic">
-            <h4>📷 单人 · 普修</h4>
-            <div class="ver">把喜欢的角色留进画面里</div>
-            <div class="tier package-tier" data-package="single-basic-a">
-              <span class="package-result"><span class="package-name"><span class="name">A 套餐</span></span><strong class="package-count"><b>4</b><span>张普修成片</span></strong><span class="package-basic-includes" aria-label="普修包含"><span>去背景杂物</span><span>调色</span><span>bug 去除</span><span>人像磨皮</span></span></span>
-              <span class="money cz-money"><b>86 元/套</b><small>定金 36＋尾款 50</small></span>
-            </div>
-            <div class="tier package-tier is-recommended" data-package="single-basic-b">
-              <span class="package-result"><span class="package-name"><span class="name">B 套餐</span><small class="package-recommend">推荐</small></span><strong class="package-count"><b>6</b><span>张普修成片</span></strong><span class="package-basic-includes" aria-label="普修包含"><span>去背景杂物</span><span>调色</span><span>bug 去除</span><span>人像磨皮</span></span></span>
-              <span class="money cz-money"><b>110 元/套</b><small>定金 40＋尾款 70</small></span>
-            </div>
-            <div class="tier package-tier" data-package="single-basic-c">
-              <span class="package-result"><span class="package-name"><span class="name">C 套餐</span></span><strong class="package-count"><b>9</b><span>张普修成片</span></strong><span class="package-basic-includes" aria-label="普修包含"><span>去背景杂物</span><span>调色</span><span>bug 去除</span><span>人像磨皮</span></span></span>
-              <span class="money cz-money"><b>150 元/套</b><small>定金 60＋尾款 90</small></span>
-            </div>
+      <div class="cz-price-groups">
+        <section class="cz-price-group" aria-labelledby="cz-single-heading">
+          <h3 id="cz-single-heading"><span>单人场照</span></h3>
+          <div class="cz-price-list">
+              <div class="price-card cz-price-section" data-marketing-card="single-basic">
+                <h4><span class="cz-price-icon" aria-hidden="true">📷</span>普修套餐</h4>
+                <p class="package-basic-note">含去背景杂物、调色、bug 去除、人像磨皮</p>
+                <div class="package-tier" data-package="single-basic-a">
+                  <span class="package-result"><strong class="package-count"><b>4</b><span>张普修成片</span></strong><span class="package-name"><span class="name">A 套餐</span></span></span>
+                  <span class="package-price"><b>86 元/套</b><small>定金 36＋尾款 50</small></span>
+                </div>
+                <div class="package-tier is-recommended" data-package="single-basic-b">
+                  <span class="package-result"><strong class="package-count"><b>6</b><span>张普修成片</span></strong><span class="package-name"><span class="name">B 套餐</span><small class="package-recommend">推荐</small></span></span>
+                  <span class="package-price"><b>110 元/套</b><small>定金 40＋尾款 70</small></span>
+                </div>
+                <div class="package-tier" data-package="single-basic-c">
+                  <span class="package-result"><strong class="package-count"><b>9</b><span>张普修成片</span></strong><span class="package-name"><span class="name">C 套餐</span></span></span>
+                  <span class="package-price"><b>150 元/套</b><small>定金 60＋尾款 90</small></span>
+                </div>
+              </div>
+              <div class="price-card cz-price-section" data-marketing-card="single-retouch">
+                <h4><span class="cz-price-icon" aria-hidden="true">💎</span>精修套餐（J）</h4>
+                <div class="ver">自然精修，拿到就能发</div>
+                <div class="package-tier" data-package="single-retouch-aj">
+                  <span class="package-result"><strong class="package-count"><b>4</b><span>张精修成片</span></strong><span class="package-name"><span class="name">AJ 套餐</span></span></span>
+                  <span class="package-price"><b>120 元/套</b><small>定金 50＋尾款 70</small></span>
+                  <span class="package-retouch-compare"><span class="retouch-saving">每张省约6.50元</span><strong class="retouch-upgrade-value"><small>升级精修</small><b>8.50</b><small>元/张</small></strong><span class="retouch-standalone">单独后期15元/张</span></span>
+                </div>
+                <div class="package-tier is-recommended" data-package="single-retouch-bj">
+                  <span class="package-result"><strong class="package-count"><b>6</b><span>张精修成片</span></strong><span class="package-name"><span class="name">BJ 套餐</span><small class="package-recommend">推荐</small></span></span>
+                  <span class="package-price"><b>150 元/套</b><small>定金 60＋尾款 90</small></span>
+                  <span class="package-retouch-compare"><span class="retouch-saving">每张省约8.33元</span><strong class="retouch-upgrade-value"><small>升级精修</small><b>6.67</b><small>元/张</small></strong><span class="retouch-standalone">单独后期15元/张</span></span>
+                </div>
+                <div class="package-tier" data-package="single-retouch-cj">
+                  <span class="package-result"><strong class="package-count"><b>9</b><span>张精修成片</span></strong><span class="package-name"><span class="name">CJ 套餐</span></span></span>
+                  <span class="package-price"><b>200 元/套</b><small>定金 80＋尾款 120</small></span>
+                  <span class="package-retouch-compare"><span class="retouch-saving">每张省约9.44元</span><strong class="retouch-upgrade-value"><small>升级精修</small><b>5.56</b><small>元/张</small></strong><span class="retouch-standalone">单独后期15元/张</span></span>
+                </div>
+                <p class="package-price-scope">单人 J 套餐<strong>已含拍摄与精修</strong>，升级费无需另付。单独后期不含拍摄。</p>
+              </div>
           </div>
-          <div class="price-card reveal" data-marketing-card="single-retouch">
-            <h4>💎 单人 · 精修（J）</h4>
-            <div class="ver">自然精修，拿到就能发</div>
-            <div class="tier package-tier" data-package="single-retouch-aj">
-              <span class="package-result"><span class="package-name"><span class="name">AJ 套餐</span></span><strong class="package-count"><b>4</b><span>张精修成片</span></strong><span class="package-retouch-compare"><strong class="retouch-upgrade-value"><small>升级精修</small><b>8.50</b><small>元/张</small></strong><span class="retouch-standalone">单独后期15元/张</span><span class="retouch-saving">每张省约6.50元</span></span></span>
-              <span class="money cz-money"><b>120 元/套</b><small>定金 50＋尾款 70</small></span>
-            </div>
-            <div class="tier package-tier is-recommended" data-package="single-retouch-bj">
-              <span class="package-result"><span class="package-name"><span class="name">BJ 套餐</span><small class="package-recommend">推荐</small></span><strong class="package-count"><b>6</b><span>张精修成片</span></strong><span class="package-retouch-compare"><strong class="retouch-upgrade-value"><small>升级精修</small><b>6.67</b><small>元/张</small></strong><span class="retouch-standalone">单独后期15元/张</span><span class="retouch-saving">每张省约8.33元</span></span></span>
-              <span class="money cz-money"><b>150 元/套</b><small>定金 60＋尾款 90</small></span>
-            </div>
-            <div class="tier package-tier" data-package="single-retouch-cj">
-              <span class="package-result"><span class="package-name"><span class="name">CJ 套餐</span></span><strong class="package-count"><b>9</b><span>张精修成片</span></strong><span class="package-retouch-compare"><strong class="retouch-upgrade-value"><small>升级精修</small><b>5.56</b><small>元/张</small></strong><span class="retouch-standalone">单独后期15元/张</span><span class="retouch-saving">每张省约9.44元</span></span></span>
-              <span class="money cz-money"><b>200 元/套</b><small>定金 80＋尾款 120</small></span>
-            </div>
+        </section>
+        <section class="cz-price-group" aria-labelledby="cz-double-heading">
+          <h3 id="cz-double-heading"><span>双人场照</span></h3>
+          <div class="cz-price-list">
+              <div class="price-card cz-price-section" data-marketing-card="double-basic">
+                <h4><span class="cz-price-icon" aria-hidden="true">👥</span>双人普修</h4>
+                <p class="cz-benefit-note">单人照与合照，张数自由搭配</p>
+                <p class="package-basic-note">含去背景杂物、调色、bug 去除、人像磨皮</p>
+                <div class="package-tier" data-package="double-basic-a">
+                  <span class="package-result"><strong class="package-count"><b>6</b><span>张普修成片</span></strong><span class="package-name"><span class="name">A 套餐</span></span></span>
+                  <span class="package-price"><b>120 元/套</b><small>定金 50＋尾款 70</small></span>
+                </div>
+                <div class="package-tier is-recommended" data-package="double-basic-b">
+                  <span class="package-result"><strong class="package-count"><b>9</b><span>张普修成片</span></strong><span class="package-name"><span class="name">B 套餐</span><small class="package-recommend">推荐</small></span></span>
+                  <span class="package-price"><b>170 元/套</b><small>定金 60＋尾款 110</small></span>
+                </div>
+                <div class="package-tier" data-package="double-basic-c">
+                  <span class="package-result"><strong class="package-count"><b>12</b><span>张普修成片</span></strong><span class="package-name"><span class="name">C 套餐</span></span></span>
+                  <span class="package-price"><b>200 元/套</b><small>定金 80＋尾款 120</small></span>
+                </div>
+              </div>
+              <div class="price-card cz-price-section" data-marketing-card="double-retouch">
+                <h4><span class="cz-price-icon" aria-hidden="true">✨</span>双人精修</h4>
+                <div class="ver">双人套餐可加选精修，单人照和合照都能选</div>
+                <div class="full-retouch-offer"><span class="offer-copy"><span class="name">全套餐精修优惠</span><span class="detail">仅全套精修享优惠</span></span><span class="full-retouch-discounts"><span><small>A 套餐</small><b>−10</b></span><span><small>B 套餐</small><b>−20</b></span><span><small>C 套餐</small><b>−30</b></span></span></div>
+                <div class="retouch-detail"><span><span class="name">后期费用</span><br><span class="detail">按张计费</span></span><span class="money">单人 15 <small>/</small> 双人 20 <small>元/张</small></span></div>
+                <div class="retouch-detail"><span><span class="name">具体价格</span><br><span class="detail">根据现场情况计算</span></span><span class="money ask">现场 · 私聊咨询</span></div>
+              </div>
           </div>
-<p class="package-price-scope">套餐总价已含拍摄与精修，升级费用无需再付；单独后期不含拍摄。</p>
-          <div class="price-card reveal" data-marketing-card="double-basic">
-            <h4>👥 双人 · 普修</h4>
-            <div class="ver">单人照与合照，张数自由搭配</div>
-            <div class="tier package-tier" data-package="double-basic-a">
-              <span class="package-result"><span class="package-name"><span class="name">A 套餐</span></span><strong class="package-count"><b>6</b><span>张普修成片</span></strong><span class="package-basic-includes" aria-label="普修包含"><span>去背景杂物</span><span>调色</span><span>bug 去除</span><span>人像磨皮</span></span></span>
-              <span class="money cz-money"><b>120 元/套</b><small>定金 50＋尾款 70</small></span>
-            </div>
-            <div class="tier package-tier is-recommended" data-package="double-basic-b">
-              <span class="package-result"><span class="package-name"><span class="name">B 套餐</span><small class="package-recommend">推荐</small></span><strong class="package-count"><b>9</b><span>张普修成片</span></strong><span class="package-basic-includes" aria-label="普修包含"><span>去背景杂物</span><span>调色</span><span>bug 去除</span><span>人像磨皮</span></span></span>
-              <span class="money cz-money"><b>170 元/套</b><small>定金 60＋尾款 110</small></span>
-            </div>
-            <div class="tier package-tier" data-package="double-basic-c">
-              <span class="package-result"><span class="package-name"><span class="name">C 套餐</span></span><strong class="package-count"><b>12</b><span>张普修成片</span></strong><span class="package-basic-includes" aria-label="普修包含"><span>去背景杂物</span><span>调色</span><span>bug 去除</span><span>人像磨皮</span></span></span>
-              <span class="money cz-money"><b>200 元/套</b><small>定金 80＋尾款 120</small></span>
-            </div>
-          </div>
-          <div class="price-card reveal" data-marketing-card="double-retouch">
-            <h4>💠 双人 · 精修</h4>
-            <div class="ver">在双人 ABC 基础上额外加后期</div>
-            <div class="tier retouch-detail"><span><span class="name">后期费用</span><br><span class="detail">按张计费</span></span><span class="money">单人 15 <small>/</small> 双人 20 <small>元/张</small></span></div>
-            <div class="tier full-retouch-offer"><span class="offer-copy"><span class="name">全套餐精修优惠</span><span class="detail">仅全套精修享优惠</span></span><span class="money full-retouch-discounts"><span><small>A 套餐</small><b>−10</b></span><span><small>B 套餐</small><b>−20</b></span><span><small>C 套餐</small><b>−30</b></span></span></div>
-            <div class="tier retouch-detail"><span><span class="name">具体价格</span><br><span class="detail">根据现场情况计算</span></span><span class="money ask">现场 · 私聊咨询</span></div>
-
-          </div>
+        </section>
+        <div class="cz-price-support">
+          <aside class="retouch-guide" aria-labelledby="retouch-guide-title"><h4 id="retouch-guide-title">普修与精修说明</h4><p><strong>普修：</strong>去背景杂物、调色、bug 去除、人像磨皮；不改妆造，不做液化等精修处理。</p><p><strong>精修：</strong>以自然感为主，不改妆。一般收到图后可以直接发布，也可按自己的审美微调脸型。</p></aside>
+          <aside class="price-example" aria-labelledby="double-aj-example"><h4 id="double-aj-example">双人 AJ 计价示例</h4><p>双人 A 基础套餐共 6 张，全部精修：4 张单人照、2 张双人合照，共 6 张均精修，适用全修优惠。</p><dl><div><dt>基础套餐</dt><dd>120 元（定金 50 ＋ 基础尾款 70）</dd></div><div><dt>精修费用</dt><dd>4 × 15 ＋ 2 × 20 − 10 ＝ 90 元</dd></div><div><dt>最终尾款</dt><dd>70 ＋ 90 ＝ <strong>160 元</strong></dd></div><div><dt>整单合计</dt><dd>定金 50 ＋ 尾款 160 ＝ <strong>210 元</strong></dd></div></dl></aside>
+          <aside class="fx-card">
+              <h4>✨ 后期加购</h4>
+              <ul>
+                <li>人像后期 <b>15 元/张</b></li>
+                <li>普通特效 <b>30 元起/张</b></li>
+                <li>半合成 <b>50 元起/张</b></li>
+                <li>全合成 <b>150 元起/张</b></li>
+              </ul>
+              <p class="fx-note">拍摄时把你的想法或需要的特效类型给我参考，才能得到想要的效果</p>
+              <p class="fx-tip">具体价格私聊咨询</p>
+            </aside>
         </div>
-        <aside class="retouch-guide" aria-labelledby="retouch-guide-title"><h4 id="retouch-guide-title">普修与精修说明</h4><p><strong>普修：</strong>去背景杂物、调色、bug 去除、人像磨皮；不改妆造，不做液化等精修处理。</p><p><strong>精修：</strong>以自然感为主，不改妆。一般收到图后可以直接发布，也可按自己的审美微调脸型。</p></aside>
-        <aside class="price-example" aria-labelledby="double-aj-example"><h4 id="double-aj-example">双人 AJ 计价示例</h4><p>双人 A 基础套餐共 6 张，全部精修：4 张单人照、2 张双人合照，共 6 张均精修，适用全修优惠。</p><dl><div><dt>基础套餐</dt><dd>120 元（定金 50 ＋ 基础尾款 70）</dd></div><div><dt>精修费用</dt><dd>4 × 15 ＋ 2 × 20 − 10 ＝ 90 元</dd></div><div><dt>最终尾款</dt><dd>70 ＋ 90 ＝ <strong>160 元</strong></dd></div><div><dt>整单合计</dt><dd>定金 50 ＋ 尾款 160 ＝ <strong>210 元</strong></dd></div></dl></aside>
-        <aside class="fx-card reveal">
-          <h4>✨ 后期加购</h4>
-          <ul>
-            <li>人像后期 <b>15 元/张</b></li>
-            <li>普通特效 <b>30 元起/张</b></li>
-            <li>半合成 <b>50 元起/张</b></li>
-            <li>全合成 <b>150 元起/张</b></li>
-          </ul>
-          <p class="fx-note">拍摄时把你的想法或需要的特效类型给我参考，才能得到想要的效果</p>
-          <p class="fx-tip">具体价格私聊咨询</p>
-        </aside>
       </div>
       <div class="price-booking-actions"><a class="booking-button price-booking-link" href="booking.html?type=event&amp;from=price">填写场照预约意向<span aria-hidden="true">↗</span></a><a class="price-contact-link" href="#contact" data-booking-open aria-haspopup="dialog" aria-controls="bookingModal">有疑问？联系咨询</a></div>
     </div>
@@ -626,7 +640,7 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
 <footer id="contact">
   <div class="contact-shell">
     <section class="consultation-card" aria-labelledby="consultationTitle">
-      <div class="consultation-copy"><h2 id="consultationTitle">先聊聊你的拍摄想法</h2><p>填写预约意向表单的同时，也可以添加以下联系方式，方便沟通拍摄细节。</p><ol class="booking-mini-guide" aria-label="预约三步"><li><b aria-hidden="true">1</b><span>选类型</span></li><li><b aria-hidden="true">2</b><span>填写提交</span></li><li><b aria-hidden="true">3</b><span>联系确认</span></li></ol><a class="booking-manage-link" href="booking-manage.html">已填过？查询／修改预约 ↗</a></div>
+      <div class="consultation-copy"><h2 id="consultationTitle">先聊聊你的拍摄想法</h2><p>在线填写预约，提交后把小计划发给慕言确认。</p><ol class="booking-mini-guide" aria-label="预约三步"><li><b aria-hidden="true">1</b><span>选类型</span></li><li><b aria-hidden="true">2</b><span>填写提交</span></li><li><b aria-hidden="true">3</b><span>联系确认</span></li></ol><a class="booking-manage-link" href="booking-manage.html">查询／修改预约 ↗</a></div>
       <a class="consultation-form-link booking-button" href="booking.html?from=contact">填写预约意向<span aria-hidden="true">↗</span></a>
     </section>
     <h2 class="f-brand">慕言 · 联系方式</h2>
@@ -704,9 +718,8 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
 <div class="booking-modal" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="bookingTitle" hidden>
   <div class="booking-panel">
     <button type="button" class="booking-close" id="bookingClose" aria-label="关闭约拍面板">×</button>
-    <h2 id="bookingTitle">和慕言聊聊约拍</h2>
-    <p class="booking-lead">欢迎带上角色、日期与拍摄想法来找我。</p>
-    <div class="booking-online-entry"><a class="booking-button" href="booking.html">填写预约意向 ↗</a><ol class="booking-mini-guide" aria-label="预约三步"><li><b aria-hidden="true">1</b><span>选类型</span></li><li><b aria-hidden="true">2</b><span>填写提交</span></li><li><b aria-hidden="true">3</b><span>联系确认</span></li></ol><p class="booking-help">提交后保存小计划，发给慕言确认档期。</p><a class="booking-manage-link" href="booking-manage.html">已填写？查询／修改预约 ↗</a></div>
+    <h2 id="bookingTitle">联系慕言</h2>
+    <div class="booking-online-entry"><a class="booking-manage-link" href="booking.html">填写预约 ↗</a><a class="booking-manage-link" href="booking-manage.html">查询／修改 ↗</a></div>
     <div class="booking-tabs" role="tablist" aria-label="选择联系方式">
       <button type="button" role="tab" id="bookingQQTab" aria-selected="true" aria-controls="bookingQQ" data-booking-tab="qq">QQ 联系</button>
       <button type="button" role="tab" id="bookingWechatTab" aria-selected="false" aria-controls="bookingWechat" tabindex="-1" data-booking-tab="wechat">微信联系</button>
@@ -747,11 +760,11 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
 <!-- 随时可见的页面导航与分享入口 -->
 <button type="button" class="works-side-refresh" id="worksSideRefresh" aria-label="更换当前作品批次"><span aria-hidden="true">🔄</span><span>换批</span></button>
 <nav class="quick-actions" aria-label="页面快捷导航">
-  <a href="#works" class="quick-action" data-jump="works"><span aria-hidden="true">🖼️</span><span>例图</span></a>
+  <a href="#works" class="quick-action" data-jump="works"><span aria-hidden="true">🖼️</span><span>客单</span></a>
   <a href="#price" class="quick-action" data-jump="price"><span aria-hidden="true">💰</span><span>价格</span></a>
   <a href="#notes" class="quick-action quick-notes" data-jump="notes"><span aria-hidden="true">📋</span><span>须知</span></a>
   <a href="booking.html" class="quick-action quick-booking" id="bookingFormOpen" aria-label="填写拍摄预约意向"><span aria-hidden="true">🗓</span><span>预约</span></a>
-  <a href="#contact" class="quick-action quick-contact" id="bookingQuickOpen" data-jump="contact" data-booking-open aria-haspopup="dialog" aria-controls="bookingModal"><span aria-hidden="true">💬</span><span>联系</span></a>
+  <a href="#contact" class="quick-action quick-contact" id="bookingQuickOpen" data-jump="contact"><span aria-hidden="true">💬</span><span>联系</span></a>
 </nav>
 <p class="share-toast" id="shareStatus" role="status" aria-live="polite" hidden></p>
 
@@ -769,8 +782,8 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
 <script src="ui-primitives.js?v=3.0" defer></script>
 <script src="image-sizes.js?v=3.0" defer></script>
 <script src="site-engine.js?v=3.0" defer></script>
-<script src="rem-ui.js?v=3.0" defer></script>
-<script src="booking-pickers.js?v=3.0" defer></script>
+<script src="rem-ui.js?v=3.0.3" defer></script>
+<script src="booking-pickers.js?v=3.0.3" defer></script>
 <script src="booking.js?v=3.0" defer></script>
 <script src="glass-motion.js?v=3.0" defer></script>
 </body>
