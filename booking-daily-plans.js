@@ -84,6 +84,18 @@
     return fields.map(field=>/^(?:拍摄类型|服务类型|服务项目)$/.test(normalLabel(field.label))&&typeof field.value==='string'
       ?{...field,value:field.value.replace(/\s*[·•|｜]\s*共\s*\d+\s*天\s*$/,'')}:field);
   }
+  const hasPrice=fields=>fields.some(field=>/^(?:参考总价|参考费用|原报价(?:[/／]套餐说明)?|总价)$/.test(normalLabel(field.label)));
+  function savedSnowDayLabels(booking,count){
+    // Older API responses join stored daily quote labels in visit order.
+    // Only assign plain amounts when the full set reconciles to the stored total.
+    const labels=text(booking.reference_price_label).split(' / ').map(label=>label.trim());
+    if(labels.length!==count||!Number.isFinite(booking.reference_total))return [];
+    const cents=labels.map(label=>{
+      const amount=label.match(/^(\d+(?:\.\d{1,2})?)\s*元$/);
+      return amount?Math.round(Number(amount[1])*100):NaN;
+    });
+    return cents.reduce((sum,amount)=>sum+amount,0)===Math.round(booking.reference_total*100)?labels:[];
+  }
   function split(booking){
     if(!booking||typeof booking!=='object')return {items:[],sharedFields:[]};
     const visits=Array.isArray(booking.visits)?booking.visits:[],count=visits.length,fields=fieldsOf(booking.plan);
@@ -95,9 +107,15 @@
     }
     const parsed=blocksOf(fields),mapped=parsed.blocks.length===count&&parsed.blocks.every((block,index)=>fits(block,visits[index],index));
     const shared=copy(parsed.shared);
+    const savedSnow=booking.service==='snow'&&!booking._displayPending;
+    const snowDayLabels=savedSnow?savedSnowDayLabels(booking,count):[];
     if(!mapped)for(const block of parsed.blocks)for(const field of block.original){const label=scope(field.label)?.label;if(label&&!knownDaily(label))shared.push(copy(field));}
     const items=visits.map((visit,index)=>{
       const item=copy(booking),daily=mapped?copy(parsed.blocks[index].fields):rebuild(booking,visit,false);
+      if(savedSnow&&!hasPrice(daily)){
+        const saved=Number.isFinite(visit.reference_total)?visit.reference_total+' 元':visit.reference_price_label||snowDayLabels[index];
+        if(saved)daily.push({label:'参考总价',value:saved});
+      }
       item.visits=[copy(visit)];item._dailyProjection=true;item._sourceVisitCount=count;
       delete item.reference_total;delete item.reference_price_label;
       item.plan={...(item.plan||{}),fields:dailyFields([...copy(parsed.common),...daily])};
@@ -107,6 +125,9 @@
       if(own(item,'fields'))item.fields=copy(item.plan.fields);
       return item;
     });
+    if(savedSnow&&Number.isFinite(booking.reference_total)&&items.some(item=>!hasPrice(item.plan.fields))){
+      shared.push({label:'本单参考合计',value:booking.reference_total+' 元'});
+    }
     return {items,sharedFields:shared};
   }
   window.MuyanDailyPlans=Object.freeze({split});

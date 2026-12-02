@@ -1,6 +1,8 @@
 (() => {
   'use strict';
   const $=id=>document.getElementById(id), partyLabels={single:'单人',double:'双人',multiple:'多人'};
+  const plainClick=event=>!event.defaultPrevented&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey;
+  let savedNavigationUntil=0;
   const titles={portrait:'正片拍摄',snow:'雪景拍摄',effects:'后期制作',event:'场照拍摄'};
   const serviceButtons={portrait:$('choosePortrait'),event:$('chooseEvent'),snow:$('chooseSnow'),effects:$('chooseEffects')};
   const registrationButtons={new:$('registrationNew'),friend:$('registrationFriend')};
@@ -10,8 +12,7 @@
   let ready=false,sending=false,completed=false,receipt=null,channel='qq',qqAccount='main',signature='',requestId='',initializing=false;
   const apiBase=String(window.MUYAN_BOOKING?.apiBase||'').replace(/\/+$/,'');
   const freeNgrok=/\.ngrok-free\.(dev|app)$/.test(new URL(apiBase||location.href).hostname);
-  const params=new URLSearchParams(location.search),sources=['top','works','price','notes','contact'];
-  const home=new URL('./',location.href),from=sources.includes(params.get('from'))?params.get('from'):'works';
+  const params=new URLSearchParams(location.search);
   const detailUI=window.MuyanBookingDetails,slotAvailability=window.MuyanSlotAvailability;
   let submissionHold=false;
   const detailChanged=()=>{edited();updateSummary();step(1);};
@@ -94,13 +95,17 @@
     serviceDays[kind].set(day.key,day);$('moreServiceDays').open=false;activateServiceDay(kind,day.key);edited();updateSummary();say('已沿用人数与 CN。日期、角色、时间、地点、附加需求和备注请重新填写。');$('customerSection').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   });
   function eventCopyState(){
-    const source=visitList().filter(value=>value.date!==schedule?.date).at(-1),selected=service()==='event'&&Boolean(schedule&&selectedSlot);
+    const source=schedule&&visitList().filter(value=>value.date<schedule.date).at(-1),selected=service()==='event'&&Boolean(schedule&&selectedSlot);
     const dirty=Boolean($('character').value.trim()||$('package').value||$('eventStyle').value||$('partnerNickname').value.trim()||$('partnerCharacter').value.trim()||$('notes').value.trim()||parties.event!=='single');
     return {source,enabled:selected&&Boolean(source)&&!dirty&&!sending&&!tableLoading,dirty,selected};
   }
   function renderEventCopy(){
-    const state=eventCopyState(),source=state.source;$('copyEventBasics').disabled=!state.enabled;
-    $('copyEventBasicsHint').textContent=!state.selected?'先选择本日时段，再沿用另一日的基础信息。':!source?'已有另一日安排后，可沿用那天的人数和同行 CN。':state.dirty?'本日已有填写内容，不会自动覆盖；如需调整，请手动修改。':'来源：'+source.session+' · '+source.date+'。只沿用人数和同行 CN，本日时段保留；角色、风格、套餐和备注需重新填写。';
+    const {source,enabled,dirty,selected}=eventCopyState();
+    const visible=selected&&Boolean(source);
+    $('copyEventBasics').hidden=!visible;
+    $('copyEventBasics').disabled=!enabled;
+    $('copyEventBasicsHint').hidden=!visible;
+    $('copyEventBasicsHint').textContent=!visible?'':dirty?'本日已有填写内容，请手动调整。':'可沿用 '+source.session+' 的人数与同行 CN，其余资料按本日填写。';
   }
   $('copyEventBasics').addEventListener('click',()=>{
     const state=eventCopyState();if(!state.enabled)return;parties.event=state.source.party_type==='double'?'double':'single';$('partnerNickname').value=parties.event==='double'?state.source.partner_nickname||'':'';renderPackages(false);edited();renderForm();say('已沿用 '+state.source.session+' 的人数和同行 CN；本日时段未改变，请填写本日的角色、风格和套餐。');
@@ -138,16 +143,16 @@
     return result.status==='intent_received'&&typeof result.id==='string'&&Boolean(result.id.trim());
   }
   function submitState(){$('submit').disabled=sending;$('submitText').textContent=completed?'意向已收到 · 查看联系方式':service()==='event'&&registrationFlows.event==='friend'?'提交场照排单':'提交'+titles[service()]+'意向';renderEventCopy();queueReadiness();}
-  function edited(){stashVisit();stashServiceDay();renderVisitCards();renderServiceDays();renderEventCopy();queueReadiness();if(selectedSlot?.can_book)clearTimeError();if(completed){completed=false;say('');}submitState();queueDraftSave();}
+  function edited(){savedNavigationUntil=0;stashVisit();stashServiceDay();renderVisitCards();renderServiceDays();renderEventCopy();queueReadiness();if(selectedSlot?.can_book)clearTimeError();if(completed){completed=false;say('');}submitState();queueDraftSave();}
   function panel(id,visible){$(id).hidden=!visible;$(id).querySelectorAll('input,select,textarea,button').forEach(control=>control.disabled=!visible);}
   function renderParty(kind){$(kind+'Party').querySelectorAll('[data-party]').forEach(button=>{const active=button.dataset.party===parties[kind];button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});}
-  function siteURL(kind,section,notes=''){
-    const url=new URL(home.href);url.searchParams.set('service',kind);if(notes)url.searchParams.set('notes',notes);url.hash=section;return url.pathname+url.search+url.hash;
-  }
-  function updateSiteLinks(kind){
-    document.querySelectorAll('[data-booking-return]').forEach(link=>link.href=siteURL(kind,from));
+  function updateNotesLink(kind){
     const note=kind==='event'?'cz':kind==='portrait'&&parties.portrait==='multiple'?'group':kind==='effects'?'general':'zp';
-    document.querySelector('.notes-link').href=siteURL(kind,'notes',note);
+    const url=new URL('./',location.href);
+    url.searchParams.set('service',kind);
+    url.searchParams.set('notes',note);
+    url.hash='notes';
+    document.querySelector('.notes-link').href=url.pathname+url.search+url.hash;
   }
   function positionServiceIdentity(kind){
     const target=$(kind==='portrait'?'portraitIdentityRow':kind==='snow'?'snowIdentityRow':kind==='event'?'eventIdentityRow':'roleFieldParking');
@@ -162,12 +167,13 @@
     panel('eventPartner',kind==='event'&&parties.event==='double');$('portraitPartyHelp').hidden=!(kind==='portrait'&&parties.portrait==='multiple');
     Object.entries(serviceButtons).forEach(([name,button])=>{const active=name===kind;button.classList.toggle('selected',active);button.setAttribute('aria-pressed',String(active));});
     $('detailHeading').textContent={portrait:'正片拍摄资料',snow:'雪景拍摄资料',effects:'后期制作需求',event:'场照拍摄资料'}[kind];
-    $('detailIntro').hidden=kind!=='event';$('detailIntro').textContent='请先在上方选择时段。';
+    const showEventDay=kind==='event'&&Boolean(schedule&&selectedSlot);
+    $('detailIntro').hidden=!showEventDay;
+    $('detailIntro').textContent=showEventDay?'正在填写 '+schedule.session+' · '+schedule.date:'';
     $('notesLabel').textContent=kind==='effects'?'补充备注（可选）':kind==='event'?'其他拍摄需求':'拍摄想法 / 想补充的事';$('notes').maxLength=kind==='event'?700:1000;$('notes').placeholder=kind==='effects'?'想补充的制作细节、交付要求，或其他希望提前沟通的事…':'想拍的氛围、动作参考、时间限制，或想提前沟通的小细节…';
     if(kind==='event'&&visits.size&&!selectedSlot){['character','package','eventStyle','partnerNickname','partnerCharacter','notes'].forEach(id=>$(id).disabled=true);}
     $('currentCharacterLabel').textContent=kind==='event'&&schedule?'角色 · '+schedule.session:'角色';
-    if(kind==='event'&&schedule)$('detailIntro').textContent=selectedSlot?'正在填写 '+schedule.session+' · '+schedule.date:'请先为 '+schedule.session+' 选择时段。';
-    ['portrait','snow','event'].forEach(renderParty);syncDetails();renderSpecial();renderRegistrationFlow();updateSummary();submitState();updateSiteLinks(kind);window.MuyanPickers?.refresh();
+    ['portrait','snow','event'].forEach(renderParty);syncDetails();renderSpecial();renderRegistrationFlow();updateSummary();submitState();updateNotesLink(kind);window.MuyanPickers?.refresh();
   }
   function selectService(next){
     if(sending)return;stashVisit();stashServiceDay();clearValidation();const previous=service();drafts[previous]=$('notes').value;
@@ -187,7 +193,15 @@
   function renderSpecial(){
     const kind=service(),root=$('specialInfo');root.replaceChildren();root.hidden=!catalog||!['snow','effects'].includes(kind);if(root.hidden)return;
     const title=document.createElement('h3'),copy=document.createElement('p'),price=document.createElement('p');price.className='special-price';
-    if(kind==='snow'){title.textContent=catalog.snow.description;copy.textContent=catalog.snow.service_note+'。'+catalog.snow.billing_note+'。';price.textContent='双人拼单 '+catalog.snow.double_per_person+' 元/人 · 单人 '+catalog.snow.single_per_person+' 元/人';}
+    if(kind==='snow'){
+      const snow=catalog.snow;
+      title.textContent=snow.description;
+      const notes=[snow.service_note,snow.billing_note]
+        .map(value=>typeof value==='string'?value.trim():'')
+        .filter(Boolean);
+      copy.textContent=notes.map(note=>/[。！？.!?]$/.test(note)?note:note+'。').join('');
+      price.textContent='双人拼单 '+snow.double_per_person+' 元/人 · 单人 '+snow.single_per_person+' 元';
+    }
     else{title.textContent='把你的想法，变成画面里的另一种可能';copy.textContent='请说明希望的后期效果、所属作品与角色。素材、制作范围和交付安排通过 QQ / 微信沟通，具体费用以需求确认为准。';price.textContent=catalog.effects.options.map(item=>item.label).join(' · ');}
     root.append(title,copy,price);
   }
@@ -253,7 +267,7 @@
     Object.entries(registrationButtons).forEach(([kind,button])=>{
       const active=kind===value;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));
     });
-    $('registrationHint').textContent=value==='friend'?'提交后截图保存小计划，发到与慕言的聊天确认。':'提交后截图保存小计划，加慕言好友后发送确认。';
+    $('registrationHint').textContent=value==='friend'?'提交后截图保存小计划，私发给慕言确认。':'提交后截图保存小计划，添加慕言好友后私发确认。';
   }
   function selectRegistrationFlow(value){
     if(sending||registrationFlows[service()]===value)return;
@@ -347,7 +361,7 @@
     $('serviceStatus').hidden=false;
     $('serviceStatus').classList.add('error');
     $('connectionMessage').textContent='在线预约暂时无法连接。';
-    $('connectionActions').hidden=false;
+    $('retryBookingConnection').hidden=false;
     submitState();
     if(autoOpen&&!completed&&!$('contactDialog').open)openContactFallback('connection');
   }
@@ -357,7 +371,7 @@
     $('serviceStatus').hidden=false;
     $('serviceStatus').classList.remove('error');
     $('connectionMessage').textContent='正在检查预约服务连接…';
-    $('connectionActions').hidden=true;
+    $('retryBookingConnection').hidden=true;
     try{
       // Check the endpoints the form actually needs, using the same CORS and cache settings.
       const [options,values]=await Promise.all([
@@ -392,7 +406,11 @@
     }
   }
   $('retryBookingConnection').addEventListener('click',start);
-  $('contactConnectionHelp').addEventListener('click',()=>openContactFallback('connection'));
+  $('contactConnectionHelp').addEventListener('click',event=>{
+    if(!plainClick(event))return;
+    event.preventDefault();
+    openContactFallback('connection');
+  });
   $('retryContactConnection').addEventListener('click',()=>{
     if(initializing||sending)return;
     $('retryContactConnection').disabled=true;
@@ -427,7 +445,12 @@
     }
     return body;
   }
-  function busy(value){sending=value;$('formFields').disabled=value;document.querySelectorAll('.service-choices button,.special-choices button,.registration-choice button,#sessionChoices button,#openExhibition').forEach(button=>button.disabled=value);submitState();refreshSavedState();}
+  function busy(value){
+    sending=value;$('formFields').disabled=value;
+    document.querySelectorAll('.service-choices button,.special-choices button,.registration-choice button,#sessionChoices button,#openExhibition').forEach(button=>button.disabled=value);
+    if(value)$('submit').setAttribute('aria-busy','true');else $('submit').removeAttribute('aria-busy');
+    submitState();refreshSavedState();
+  }
   $('bookingForm').addEventListener('submit',async event=>{
     event.preventDefault();
     if(sending)return;
@@ -483,8 +506,8 @@
     const intentNumber=typeof result.intent_number==='string'?result.intent_number:'';
     const slotHeld=submitted==='event'&&submissionHold&&!result.preview;
     receipt={...result,service:result.service||submitted,registrationFlow:registrationFlows[submitted],nickname:body.nickname,character:body.character||'',intent_number:intentNumber,slotHeld,plan:{...submittedPlan,id:result.id,intent_number:intentNumber,preview:Boolean(result.preview)}};
-    completed=true;saveReceipt();submitState();if(slotHeld&&schedule)renderTable();say(result.preview?'本地预览填写完成。':slotHeld?'时段已为你保留，预约待慕言确认。':'意向已收到，请保存小计划，发给慕言继续确认。');
-    openContacts(receipt,!result.preview);
+    completed=true;saveReceipt();submitState();if(slotHeld&&schedule)renderTable();say(result.preview?'本地预览填写完成。':slotHeld?'时段已为你保留，预约待慕言确认。':'意向已收到，请截图保存小计划并私发给慕言确认。');
+    openContacts(receipt,{celebrate:!result.preview});
   });
   const visitList=()=>Array.from(visits.values()).sort((a,b)=>a.date.localeCompare(b.date));
   function isUnconfirmedSlot(value){
@@ -586,7 +609,17 @@
   function celebrateCompletion(){
     finishCompletion(false);if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const root=$('completionPetals');
-    for(let i=0;i<14;i++){const petal=document.createElement('i'),angle=(i/14)*Math.PI*2;petal.style.setProperty('--x',Math.cos(angle)*(110+(i%4)*28)+'px');petal.style.setProperty('--y',Math.sin(angle)*(95+(i%3)*25)-24+'px');petal.style.setProperty('--r',(i%2?-1:1)*(40+i*23)+'deg');petal.style.setProperty('--delay',(i%4)*25+'ms');root.append(petal);}
+    const count=24,petals=document.createDocumentFragment();
+    for(let i=0;i<count;i++){
+      const petal=document.createElement('i');
+      const angle=(i/count)*Math.PI*2,radial=105+(i%4)*34;
+      petal.style.setProperty('--x',Math.round(Math.cos(angle)*radial)+'px');
+      petal.style.setProperty('--y',Math.round(Math.sin(angle)*radial*.77-22)+'px');
+      petal.style.setProperty('--r',(i%2?-1:1)*(70+i*11)+'deg');
+      petal.style.setProperty('--delay',(i%5)*19+'ms');
+      petals.append(petal);
+    }
+    root.append(petals);
     $('contactResultBody').inert=true;$('successCelebration').hidden=false;$('successCelebration').showModal();$('contactDialog').classList.add('is-celebrating');$('skipCompletion').focus({preventScroll:true});
     celebrationTimer=setTimeout(()=>finishCompletion(),1100);
   }
@@ -597,36 +630,41 @@
     hideSavedReminder();
     contactReceipt=item;
     dialog.dataset.state=state;
-    if(!wasOpen){channel='qq';qqAccount='main';$('contactQQAccount').value='main';}
+    if(!wasOpen)channel='qq';
+    if(!wasOpen||confirmed){qqAccount='main';$('contactQQAccount').value='main';}
     $('contactSuccessIcon').hidden=!confirmed||Boolean(item?.preview);
-    $('contactNotification').hidden=!confirmed;
     $('contactPlanNext').hidden=!confirmed&&!fallbackPlan;
-    $('receiptManageLink').hidden=!confirmed||Boolean(item.preview);
-    $('savedReceiptCodeHint').hidden=!confirmed||Boolean(item.preview)||Boolean(window.MuyanPlanImage.codeOf(item));
     $('receiptPlan').setAttribute('aria-label',confirmed?'已提交的这次的小计划':'本次填写的小计划');
     $('retryContactConnection').hidden=state!=='connection'&&state!=='schedule';
     if(!confirmed){
+      $('receiptManageLink').hidden=true;
+      $('savedReceiptCodeHint').hidden=true;
       $('receiptPlan').replaceChildren();
       if(fallbackPlan){
         $('planNextTitle').textContent='本次填写的小计划';
-        $('planSendHint').textContent='可以截图保存这次填写的内容，方便与慕言核对。';
+        $('planSendHint').textContent='可以截图保存这次的小计划，并私发给慕言核对。';
         window.MuyanPlanImage.card($('receiptPlan'),fallbackPlan,{
           badge:state==='unconfirmed'?'提交待核对':'未提交',
           foot:'这是本次填写的内容，拍摄安排以慕言确认为准。'
         });
       }
     }
-    document.querySelector('.result-home-link').href=siteURL(item?.service||service(),from);
     renderContact();window.MuyanPickers?.refresh();
     if(!wasOpen)dialog.showModal();
     dialog.scrollTop=0;
   }
-  function openContacts(item,celebrate=false){
+  function openContacts(item,{celebrate=false,saved=false}={}){
     const effects=item.service==='effects',event=item.service==='event',friend=item.registrationFlow==='friend';
+    const missingCode=!item.preview&&!window.MuyanPlanImage.codeOf(item);
+    const waitingForCode=missingCode&&(!saved||item.verificationIssued===false);
     $('successTitle').textContent=item.preview?'预览填写完成':effects?'后期需求已收到':event&&friend?'场照排单已收到':'拍摄意向已收到';
-    const confirmation=event?'确认实际排单。':'确认本次安排。';
-    const nextStep=friend?'请截图保存小计划，发到与慕言的聊天中'+confirmation:'请截图保存小计划，加慕言好友后发图'+confirmation;
-    $('contactIntro').textContent=item.preview?'仅作本地预览，未发送或占用档期，可截图核对计划。':(item.slotHeld?'时段已为你保留，预约待慕言确认。':'')+nextStep;
+    if(waitingForCode){
+      $('contactIntro').textContent='预约已收到，验证码暂未返回。请把小计划上的预约编号私发给慕言核对。';
+    }else{
+      $('contactIntro').textContent=item.preview?'仅作本地预览，未发送或占用档期，可截图核对计划。':item.slotHeld?'时段已为你保留，预约待慕言确认。':'请按下方说明私发截图确认。';
+    }
+    $('receiptManageLink').hidden=Boolean(item.preview)||waitingForCode;
+    $('savedReceiptCodeHint').hidden=!missingCode||waitingForCode;
     const note=effects?'制作效果、费用和交付安排，以双方沟通确认为准。':item.service==='event'?'提交意向不代表档期已确认。确认预约后，由慕言拉你进拍摄群；具体安排以群聊通知为准。':'提交意向不代表档期已确认，具体安排以沟通结果为准。';
     $('contactFooter').textContent=note+' 如需更正本次信息，请联系慕言调整原预约，无需重复提交。';
     $('planNextTitle').textContent='截图保存计划图';
@@ -646,13 +684,42 @@
     if(channel==='qq'&&qqAccount==='small')return {number:'2389375218',copy_value:'2389375218',qr_url:'images/qq-small.png',copy_label:'复制 QQ 小号'};
     return channels.find(item=>item.id===channel)||(channel==='qq'?{number:'2745867337',copy_value:'2745867337',qr_url:'images/qq.png',copy_label:'复制 QQ 号'}:{number:'mi20180709',copy_value:'mi20180709',qr_url:'images/wechat.png',copy_label:'复制微信号'});
   }
+  const contactCode=$('contactQR');
+  let contactCodeMotion=null;
+  contactCode.addEventListener('load',()=>{
+    if(!$('contactDialog').open||matchMedia('(prefers-reduced-motion: reduce)').matches||!contactCode.animate)return;
+    contactCodeMotion?.cancel();
+    contactCodeMotion=contactCode.animate([
+      {opacity:.48,scale:.956},
+      {opacity:1,scale:1}
+    ],{duration:410,easing:'cubic-bezier(.16,1,.3,1)'});
+    contactCodeMotion.id='muyan-contact-code';
+  });
   function renderContact(){
     const item=currentContact(),qq=channel==='qq',small=qq&&qqAccount==='small';
-    $('contactQQ').classList.toggle('active',qq);$('contactWechat').classList.toggle('active',!qq);$('contactQQ').setAttribute('aria-pressed',String(qq));$('contactWechat').setAttribute('aria-pressed',String(!qq));$('contactQQAccountField').hidden=!qq;$('qqAddHelp').hidden=!qq;
-    $('contactQR').src=item.qr_url||new URL('images/'+(qq?'qq.png':'wechat.png'),location.href).href;$('contactQR').alt=qq?'慕言 QQ '+(small?'小号':'大号')+'二维码':'慕言微信二维码';$('contactKind').textContent=qq?'QQ '+(small?'小号':'大号'):'微信号';
+    const confirmed=Boolean(contactReceipt);
+    const friend=(contactReceipt?.registrationFlow??registrationFlows[service()])==='friend';
+    $('contactQQ').textContent=confirmed?'QQ 大号':'QQ 联系';
+    $('contactQQ').classList.toggle('active',qq);$('contactWechat').classList.toggle('active',!qq);$('contactQQ').setAttribute('aria-pressed',String(qq));$('contactWechat').setAttribute('aria-pressed',String(!qq));
+    $('contactQQAccountField').hidden=!qq||confirmed;
+    $('qqAddHelp').hidden=!qq||friend;
+    $('qqBackupHelp').hidden=confirmed;
+    $('contactHelp').hidden=confirmed;
+    $('contactNotification').hidden=!contactReceipt||friend;
+    const qrUrl=item.qr_url||new URL('images/'+(qq?'qq.png':'wechat.png'),location.href).href;
+    if(contactCode.getAttribute('src')!==qrUrl){
+      contactCodeMotion?.cancel();
+      contactCode.src=qrUrl;
+    }
+    contactCode.alt=qq?'慕言 QQ '+(small?'小号':'大号')+'二维码':'慕言微信二维码';
+    $('contactKind').textContent=qq?'QQ '+(small?'小号':'大号'):'微信号';
     $('copyNumber').replaceChildren(document.createTextNode(item.number));const hint=document.createElement('span');hint.textContent='点击复制 ↗';$('copyNumber').append(hint);$('copyButton').textContent=item.copy_label||('复制'+(qq?' QQ 号':'微信号'));
     $('contactHelp').textContent=qq?'复制所选 QQ 号后，在 QQ 搜索添加，或使用 QQ 扫码。':'复制微信号后，在微信搜索添加，或使用微信扫码。';$('copyStatus').textContent='';
-    if(contactReceipt)$('planSendHint').textContent=contactReceipt.registrationFlow==='friend'?'请把小计划截图发到现有聊天，等慕言确认。':'添加慕言'+(qq?' QQ':'微信')+'后，请发送小计划截图。慕言看到预约后，也会主动联系你。';
+    if(confirmed){
+      const guidance=document.createElement('strong');
+      guidance.textContent=friend?'截图保存下方小计划，在现有聊天中私发给慕言确认。':'截图保存下方小计划，添加慕言'+(qq?' QQ 大号':'微信')+'后，把截图私发给慕言确认。';
+      $('planSendHint').replaceChildren(guidance);
+    }
   }
   async function copyContact(){const item=currentContact(),qq=channel==='qq';try{await navigator.clipboard.writeText(item.copy_value||item.number);$('copyStatus').textContent=(qq?'QQ 号':'微信号')+'已复制。';}catch{$('copyStatus').textContent='暂时无法自动复制，请手动复制上方号码。';}}
   $('copyNumber').addEventListener('click',copyContact);$('copyButton').addEventListener('click',copyContact);
@@ -783,16 +850,17 @@
     return data.eventVisits?.length||['nickname','contact','character','portraitDate','snowDate','effectsBrief','effectsIP','effectsCharacter','partnerNickname','partnerCharacter','location'].some(id=>String(data.values[id]||'').trim())||Object.values(data.notesByService).some(value=>String(value).trim())||data.addonIds.length||data.event.slotId||Object.values(data.parties).some(party=>party!=='single')||Object.values(data.servicePlans||{}).some(items=>items.length>1||items.some(day=>day.character||day.preferred_date||day.time_start||day.time_end));
   }
   function saveDraftNow(force=false){
-    clearTimeout(draftSaveTimer);if(!booted||restoringDraft||completed||(!draftDirty&&!force))return;
-    const data=captureDraft();if(!meaningfulDraft(data))return;
+    clearTimeout(draftSaveTimer);if(!booted||restoringDraft||completed||(!draftDirty&&!force))return false;
+    const data=captureDraft();if(!meaningfulDraft(data))return false;
     const ok=localRecords.write('draft',data);draftDirty=false;refreshSavedState(ok?'草稿已保存在本机，24小时内可恢复。':'当前浏览器未能保存草稿，请保留页面或先截图。');
+    return ok;
   }
   function queueDraftSave(){
     if(!booted||restoringDraft||sending)return;draftDirty=true;clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(saveDraftNow,220);
   }
   function saveReceipt(){
     clearTimeout(draftSaveTimer);draftDirty=false;pendingSubmission=false;localRecords.remove('draft');
-    const value={id:String(receipt.id),service:receipt.service,registrationFlow:receipt.registrationFlow,nickname:receipt.nickname,character:receipt.character,preview:Boolean(receipt.preview),slotHeld:Boolean(receipt.slotHeld),intent_number:receipt.intent_number||'',plan:receipt.plan};
+    const value={id:String(receipt.id),service:receipt.service,registrationFlow:receipt.registrationFlow,nickname:receipt.nickname,character:receipt.character,preview:Boolean(receipt.preview),slotHeld:Boolean(receipt.slotHeld),verificationIssued:Boolean(window.MuyanPlanImage.codeOf(receipt)),intent_number:receipt.intent_number||'',plan:receipt.plan};
     const ok=localRecords.write('receipt',value);refreshSavedState(ok?'小计划已保存在本机，24小时内可重新查看。':'小计划已收到，但本机保存不可用，请先截图保存。');
   }
   function applySavedAddons(){
@@ -881,7 +949,7 @@
     if(sending)return;const record=localRecords.read('receipt');
     if(!record){refreshSavedState('上次小计划已过期或不存在。');return;}
     if(!validSavedReceipt(record.value)){localRecords.remove('receipt');refreshSavedState('保存的小计划暂时无法读取，请联系慕言核实。');return;}
-    openContacts(record.value);
+    openContacts(record.value,{saved:true});
   });
   $('clearSaved').addEventListener('click',()=>{
     if(sending||restoringDraft)return;clearTimeout(draftSaveTimer);draftDirty=false;localRecords.remove('draft');localRecords.remove('receipt');
@@ -893,7 +961,7 @@
   $('savedBooking').addEventListener('pointerleave',()=>{savedToastPointer=false;scheduleSavedReminderHide();});
   $('savedBooking').addEventListener('focusin',()=>clearTimeout(savedToastTimer));
   $('savedBooking').addEventListener('focusout',()=>queueMicrotask(scheduleSavedReminderHide));
-  window.addEventListener('pageshow',event=>{if(event.persisted){refreshSavedState();if(localRecords.read('draft')||localRecords.read('receipt'))showSavedReminder();}});
+  window.addEventListener('pageshow',event=>{savedNavigationUntil=0;if(event.persisted){refreshSavedState();if(localRecords.read('draft')||localRecords.read('receipt'))showSavedReminder();}});
   window.addEventListener('pagehide',()=>saveDraftNow());
   document.addEventListener('visibilitychange',()=>{if(document.hidden)saveDraftNow();else refreshSavedState();});
 
@@ -902,7 +970,7 @@
     if(kind==='snow'){
       const value=Number(party==='double'?catalog?.snow.double_per_person:catalog?.snow.single_per_person);
       if(!Number.isFinite(value)||value<=0)return '待沟通确认';
-      return party==='double'?(value*2)+' 元／两人（'+value+' 元／人）':value+' 元／人';
+      return party==='double'?(value*2)+' 元／两人（'+value+' 元／人）':value+' 元';
     }
     if(kind!=='portrait')return '';
     // Match the public main-site base prices. No deposits or balances are shown here.
@@ -917,9 +985,15 @@
 
   window.addEventListener('offline',()=>showConnectionProblem(!sending));
   window.addEventListener('online',start);
+  document.addEventListener('click',event=>{
+    const link=event.target.closest('a[data-booking-return], a[href="booking-manage.html"], a.brand[href="./#top"]');
+    if(!link||!plainClick(event)||sending||restoringDraft||completed||
+       (link.target&&link.target!=='_self'))return;
+    if(saveDraftNow(true))savedNavigationUntil=Date.now()+1500;
+  });
   window.addEventListener('beforeunload',event=>{
-    if(completed)return;
-    if(['nickname','contact','character','notes','portraitDate','snowDate','effectsBrief','effectsIP','effectsCharacter','partnerNickname','partnerCharacter'].some(id=>$(id).value.trim())){event.preventDefault();event.returnValue='';}
+    if(completed||(!sending&&Date.now()<savedNavigationUntil))return;
+    if(sending||meaningfulDraft(captureDraft())){event.preventDefault();event.returnValue='';}
   });
   contactType();
   const initial=params.get('type');selectService(['portrait','event','snow','effects'].includes(initial)?initial:'portrait');booted=true;refreshSavedState();start();

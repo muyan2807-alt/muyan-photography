@@ -46,7 +46,11 @@
   // Generated shapes only: no photographs, fonts or other network dependencies.
   veil=document.getElementById('entryWelcome');
   if(!veil){stopWelcome();return}
-  animate(veil,[{opacity:1,offset:0},{opacity:1,offset:.52},{opacity:0,offset:1}],{duration:2000},true);
+  animate(veil,[
+    {opacity:1,offset:0},
+    {opacity:1,offset:.43,easing:'cubic-bezier(.36,.06,.2,1)'},
+    {opacity:0,offset:1}
+  ],{duration:boot.duration},true);
   document.documentElement.classList.add('entry-playing');
   const flow=(x,y,rotation,scale)=>'translate(-50%,-50%) translate('+x+'px,'+y+'px) rotate('+rotation+'deg) scale('+scale+')';
   const streams=[
@@ -66,11 +70,17 @@
     {opacity:.55,transform:'translate(-56%,-53%) scale(1.3)',offset:.72},
     {opacity:0,transform:'translate(-62%,-58%) scale(1.45)',offset:1}
   ],{duration:2000},true);
+  animate(veil.querySelector('.entry-lens'),[
+    {opacity:0,transform:'translate(-50%,-50%) scale(1.17)',offset:0},
+    {opacity:1,transform:'translate(-50%,-50%) scale(1)',offset:.37},
+    {opacity:.8,transform:'translate(-50%,-50%) scale(1.015)',offset:.62},
+    {opacity:0,transform:'translate(-50%,-50%) scale(1.12)',offset:1}
+  ],{duration:1640,delay:70,fill:'both'},true);
   animate(veil.querySelector('.entry-identity'),[
-    {opacity:0,transform:'translateY(8px) scale(.985)',offset:0},
-    {opacity:1,transform:'translateY(0) scale(1)',offset:.25},
-    {opacity:1,transform:'translateY(0)',offset:.67},
-    {opacity:0,transform:'translateY(-8px)',offset:1}
+    {opacity:0,transform:'translateY(12px) scale(.96)',offset:0,easing:ease},
+    {opacity:1,transform:'translateY(0) scale(1)',offset:.31},
+    {opacity:1,transform:'translateY(0) scale(1)',offset:.61},
+    {opacity:0,transform:'translateY(-11px) scale(1.025)',offset:1}
   ],{delay:100,duration:1550,fill:'both'},true);
   veil.querySelectorAll('.entry-bow path').forEach((path,index)=>{
     const length=path.getTotalLength();path.style.strokeDasharray=String(length);
@@ -78,7 +88,7 @@
   });
   // Precompute a brief wind flight: inertia, aerodynamic drag, gravity and
   // spatial gusts. Playback uses finite compositor animations, not a JS loop.
-  const petalCount=viewportWidth<=720?56:72;
+  const petalCount=64;
   const suspendedCount=Math.floor(petalCount*.72);
   const columns=Math.ceil(Math.sqrt(suspendedCount*viewportWidth/viewportHeight));
   const rows=Math.ceil(suspendedCount/columns);
@@ -112,7 +122,7 @@
     const petal=document.createElement('span');petal.className='entry-petal';petal.dataset.tone=['blue','lilac','white'][index%3];
     petal.style.width=size+'px';petal.style.height=Math.round(size*.46)+'px';
     veil.appendChild(petal);
-    const seconds=duration/1000,steps=Math.ceil(seconds*36),dt=seconds/steps,frames=[];
+    const seconds=duration/1000,steps=Math.ceil(seconds*28),dt=seconds/steps,frames=[];
     for(let step=0;step<=steps;step++){
       const time=step*dt,progress=step/steps;
       if(step){
@@ -145,27 +155,29 @@
     photoAccent.innerHTML='<span class="entry-photo-sheen"></span><span class="entry-photo-frame"></span>';
     stage.appendChild(photoAccent);
     animate(photoAccent.querySelector('.entry-photo-sheen'),[
-      {transform:'translateX(-120%)',opacity:0,offset:0},
-      {transform:'translateX(-50%)',opacity:.75,offset:.3},
-      {transform:'translateX(120%)',opacity:0,offset:1}
-    ],{delay:1000,duration:1000,fill:'both'},true);
+      {transform:'translateX(-88%)',opacity:0,offset:0,easing:ease},
+      {transform:'translateX(-25%)',opacity:.82,offset:.38},
+      {transform:'translateX(88%)',opacity:0,offset:1}
+    ],{delay:1020,duration:960,fill:'both'},true);
     animate(photoAccent.querySelector('.entry-photo-frame'),[
       {opacity:0,transform:'scale(.98)',offset:0},
       {opacity:.9,transform:'scale(1)',offset:.4},
       {opacity:0,transform:'scale(1)',offset:1}
     ],{delay:700,duration:1250,fill:'both'},true);
   }
-  function enter(selector,delay,duration,movement=0,scale=1){
+  function enter(selector,delay,duration,x=0,y=0,scale=1){
     animate(document.querySelector(selector),[
-      {opacity:.5,transform:'translateY('+movement+'px) scale('+scale+')'},
-      {opacity:1,transform:'translateY(0) scale(1)'}
+      {opacity:.35,translate:x+'px '+y+'px',scale},
+      {opacity:1,translate:'0 0',scale:1}
     ],{delay,duration,fill:'backwards'},true);
   }
-  enter('.nav-inner',800,800);
-  enter('.hero h1',900,950,12);
-  enter('.hero-slogan',1000,850,8);
-  enter('.hero-stage',800,1150,12,.98);
-  enter('.hero-tail',1050,850);
+  enter('.nav-inner',780,660,0,-5);
+  enter('.hero-quality',860,800,0,-4);
+  enter('.hero h1',920,800,-13,8);
+  enter('.hero-price',980,820,13,8);
+  enter('.hero-stage',840,1120,0,17,.978);
+  enter('.hero-tail',1120,740,0,6);
+  enter('.quick-actions',1130,810,0,12);
   });
   }
 })();

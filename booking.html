@@ -1,15 +1,16 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
+<style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f1f7fa">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="muyan-site-version" content="3.0.5">
-  <title>这一次，拍什么？ · 慕言预约</title>
+  <meta name="muyan-site-version" content="3.0.6">
+  <title>这一次，拍什么？ · 慕言的 COS 摄影</title>
   <link rel="icon" href="images/rem-brand-avatar.webp" type="image/webp">
-  <link rel="stylesheet" href="booking-app.css?v=3.0.4">
-  <link rel="stylesheet" href="booking-customer.css?v=3.0.4">
+  <link rel="stylesheet" href="booking-app.css?v=3.0.6-611d64ea1469">
+  <link rel="stylesheet" href="booking-customer.css?v=3.0.6-4bcc3150e1dd">
   <script src="booking-config.js?v=3.0" defer></script>
   <script src="booking-storage.js?v=3.0" defer></script>
   <script src="booking-plan.js?v=3.0.4" defer></script>
@@ -17,13 +18,13 @@
   <link rel="stylesheet" href="booking-plan.css?v=3.0">
   <script src="booking-details.js?v=3.0.3" defer></script>
   <script src="booking-slot-availability.js?v=3.0.2" defer></script>
-  <script src="booking-app.js?v=3.0.4" defer></script>
-  <script src="booking-pickers.js?v=3.0.3" defer></script>
+  <script src="booking-app.js?v=3.0.6-6dcd53e0533c" defer></script>
+  <script src="booking-pickers.js?v=3.0.6-aedc2f15baf8" defer></script>
 </head>
 <body>
 <header class="header wrap">
-  <a class="brand" href="./#top"><span class="brand-mark"><img src="images/rem-brand-avatar.webp" width="512" height="512" alt="慕言头像"></span><span>慕言的 COS 摄影<span class="brand-small">次元映像 / PHOTOGRAPHY</span></span></a>
-  <a class="home-link" data-booking-return href="./#works"><span aria-hidden="true">↖</span> 返回官网</a>
+  <a class="brand" href="./#top"><span class="brand-mark"><img src="images/rem-brand-avatar.webp" width="512" height="512" alt="慕言头像"></span><span>慕言的 COS 摄影<span class="brand-small">COS PHOTOGRAPHY</span></span></a>
+  <a class="home-link" data-booking-return href="./#top"><span aria-hidden="true">↖</span> 返回官网</a>
 </header>
 <main class="wrap">
   <section class="hero">
@@ -46,11 +47,11 @@
           <button id="registrationNew" type="button" class="active" aria-pressed="true"><strong>初次约拍</strong></button>
           <button id="registrationFriend" type="button" aria-pressed="false"><strong>已有好友</strong></button>
         </div>
-        <p id="registrationHint" class="field-help">提交后截图保存小计划，加慕言好友后发送确认。</p>
+        <p id="registrationHint" class="field-help">提交后截图保存小计划，添加慕言好友后私发确认。</p>
       </div>
       <div id="serviceStatus" class="connection">
-        <span id="connectionMessage" role="status">正在检查预约服务连接…</span>
-        <span id="connectionActions" hidden><button id="retryBookingConnection" type="button" class="text-button">重新连接</button><button id="contactConnectionHelp" type="button" class="text-button">联系慕言</button></span>
+        <span id="connectionMessage" role="status">预约页面加载中。若长时间没有响应，请联系慕言。</span>
+        <span id="connectionActions"><button id="retryBookingConnection" type="button" class="text-button" hidden>重新连接</button><a id="contactConnectionHelp" class="text-button" href="./?assist=contact#contact">联系慕言 ↗</a></span>
       </div>
       <div id="eventDetails" class="event-panel" hidden>
         <div id="eventOptionChoices" class="session-choices" aria-label="选择漫展" hidden></div>
@@ -74,7 +75,7 @@
         </div>
         <div id="snowDetails" hidden><p class="field-title" id="snowPartyLabel">拍摄形式 <span class="required">*</span></p><div class="segmented" id="snowParty" role="group" aria-labelledby="snowPartyLabel"><button type="button" data-party="single" class="active" aria-pressed="true">单人</button><button type="button" data-party="double" aria-pressed="false">双人</button></div><div id="snowIdentityRow" class="field-grid service-identity-row"></div><label>期望日期 <span class="required">*</span><input id="snowDate" type="date" required></label><div id="snowParticipants" hidden></div></div>
         <div id="effectsDetails" class="effects-fields" hidden><label>后期效果 <span class="required">*</span><textarea id="effectsBrief" required rows="4" maxlength="1000" placeholder="希望呈现的后期效果、合成想法或参考方向"></textarea></label><div class="field-grid"><label>所属作品 / IP <span class="required">*</span><input id="effectsIP" required maxlength="100" placeholder="角色来自哪部作品"></label><label>角色 <span class="required">*</span><input id="effectsCharacter" required maxlength="100" placeholder="需要制作后期的角色"></label></div></div>
-        <div id="eventRegistration" hidden><button id="copyEventBasics" type="button" class="secondary" disabled>沿用上一日基础信息</button><p id="copyEventBasicsHint" class="field-help"></p>
+        <div id="eventRegistration" hidden><button id="copyEventBasics" type="button" class="secondary" disabled hidden>沿用上一日基础信息</button><p id="copyEventBasicsHint" class="field-help" hidden></p>
           <p class="field-title" id="eventPartyLabel">拍摄人数 <span class="required">*</span></p><div class="segmented" id="eventParty" role="group" aria-labelledby="eventPartyLabel"><button type="button" data-party="single" class="active" aria-pressed="true">单人</button><button type="button" data-party="double" aria-pressed="false">双人</button></div><div id="eventIdentityRow" class="field-grid service-identity-row"></div>
           <div id="eventPartner" class="partner-panel" hidden><h3>一起出镜的 TA</h3><div class="field-grid"><label>同行单主 CN <span class="required">*</span><input id="partnerNickname" required maxlength="40" placeholder="另一位单主的 CN"></label><label>同行角色 <span class="required">*</span><input id="partnerCharacter" required maxlength="100" placeholder="另一位单主的角色"></label></div></div>
           <div class="field-grid"><label class="wide" id="packageField">本场套餐 <span id="packageRequired" class="required">*</span><select id="package"><option value="">请先选择场次</option></select></label><label class="wide">拍摄风格 <span class="required">*</span><select id="eventStyle" required><option value="" disabled selected>请选择喜欢的风格</option><option value="bright">亮灰</option><option value="dark">暗调</option></select></label></div>
@@ -88,12 +89,12 @@
         <div class="consent-block"><label class="consent"><input type="checkbox" id="consent" required><span>我已查阅主网站的拍摄注意事项，并同意。</span></label><a class="notes-link" href="./#notes" target="_blank" rel="noopener">查看拍摄注意事项 <span aria-hidden="true">↗</span></a></div>
         <p class="field-help" role="status" aria-live="polite"><button id="submissionReadiness" class="text-button" type="button">正在核对填写内容…</button></p>
         <button id="submit" type="submit" class="primary" disabled><span id="submitText">提交正片拍摄意向</span><span aria-hidden="true">↗</span></button>
-        <p id="formMessage" class="form-message" role="status" aria-live="polite"></p><p class="submission-note">填写的信息仅用于本次需求沟通、安排与后续服务。<br>提交后截图保存计划图，再添加慕言发送确认。</p>
+        <p id="formMessage" class="form-message" role="status" aria-live="polite"></p><p class="submission-note">填写的信息仅用于本次需求沟通、安排与后续服务。</p>
       </section>
     </fieldset></form>
   </div></div>
 </main>
-<footer class="wrap footer"><span>慕言 · 次元映像</span><button id="openSavedRecords" class="saved-records-entry" type="button" aria-controls="savedBooking" aria-expanded="false" hidden>本机记录</button><a class="booking-return home-link" data-booking-return href="./#works">返回官网 <span aria-hidden="true">↗</span></a></footer>
+<footer class="wrap footer"><span>慕言的 COS 摄影</span><button id="openSavedRecords" class="saved-records-entry" type="button" aria-controls="savedBooking" aria-expanded="false" hidden>本机记录</button><a class="booking-return home-link" data-booking-return href="./#top">返回官网 <span aria-hidden="true">↗</span></a></footer>
 <aside id="savedBooking" class="saved-toast" aria-label="本机记录提醒" hidden>
   <div class="saved-toast-copy"><p id="savedState" role="status" aria-live="polite"></p><small>仅此浏览器保留24小时，可随时清除。</small></div>
   <button id="closeSavedReminder" class="saved-toast-close" type="button" aria-label="关闭本机记录提醒">×</button>
@@ -105,13 +106,13 @@
   <div class="result-heading"><div id="contactSuccessIcon" class="success-icon" aria-hidden="true" hidden><svg viewBox="0 0 32 32" width="27" height="27" fill="none"><path d="m8 16 5 5 11-12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2 id="successTitle">联系慕言</h2></div>
   <p id="contactIntro" class="dialog-intro"></p>
   <div class="contact-tabs" aria-label="选择联系渠道"><button id="contactQQ" type="button" class="active" aria-pressed="true">QQ 联系</button><button id="contactWechat" type="button" aria-pressed="false">微信联系</button></div>
-  <div class="contact-content"><label id="contactQQAccountField" class="contact-account-label" for="contactQQAccount">选择 QQ 账号<select id="contactQQAccount"><option value="main">QQ 大号 · 2745867337</option><option value="small">QQ 小号（备用） · 2389375218</option></select></label><div class="qr-frame"><img id="contactQR" width="220" height="220" alt="慕言的 QQ 二维码"></div><p id="contactKind" class="contact-kind">QQ 大号</p><button id="copyNumber" class="contact-number" type="button" title="点击复制号码">2745867337<span>点击复制 ↗</span></button><p id="copyStatus" role="status" class="copy-status"></p><button id="copyButton" class="primary copy-button" type="button">复制 QQ 号</button><p id="contactHelp" class="contact-help">复制号码后打开 QQ 搜索，或用 QQ 扫码添加。</p><p id="qqAddHelp" class="contact-callout">QQ 大号若添加不上：点击“查看详情”，向下滑动，等待几秒后再继续添加；也可切换 QQ 小号。</p></div>
+  <div class="contact-content"><label id="contactQQAccountField" class="contact-account-label" for="contactQQAccount">选择 QQ 账号<select id="contactQQAccount"><option value="main">QQ 大号 · 2745867337</option><option value="small">QQ 小号（备用） · 2389375218</option></select></label><div class="qr-frame"><img id="contactQR" width="220" height="220" alt="慕言的 QQ 二维码"></div><p id="contactKind" class="contact-kind">QQ 大号</p><button id="copyNumber" class="contact-number" type="button" title="点击复制号码">2745867337<span>点击复制 ↗</span></button><p id="copyStatus" role="status" class="copy-status"></p><button id="copyButton" class="primary copy-button" type="button">复制 QQ 号</button><p id="contactHelp" class="contact-help">复制号码后打开 QQ 搜索，或用 QQ 扫码添加。</p><p id="qqAddHelp" class="contact-callout">QQ 大号若添加不上：点击“查看详情”，向下滑动，等待几秒后再继续添加。<span id="qqBackupHelp">也可切换 QQ 小号。</span></p></div>
   <p id="contactNotification" class="contact-notification" hidden>默认通过 QQ 联系你，消息可能在“过滤通知”里，麻烦留意查看。</p>
-  <section id="contactPlanNext" class="plan-next" aria-labelledby="planNextTitle" hidden><h3 id="planNextTitle">截图保存计划图</h3><p id="planSendHint">添加慕言 QQ 后，请将计划图截图发给他。慕言看到后，也会主动联系你。</p><section id="receiptPlan" class="summary-card receipt-plan" aria-label="已提交的这次的小计划"></section><p id="savedReceiptCodeHint" class="field-help" hidden>本机小计划未保留验证码，请用提交时保存的验证码查询。</p><a id="receiptManageLink" class="booking-manage-link receipt-manage-link" href="booking-manage.html" hidden>查询／修改我的预约 ↗</a></section>
+  <section id="contactPlanNext" class="plan-next" aria-labelledby="planNextTitle" hidden><h3 id="planNextTitle">截图保存计划图</h3><p id="planSendHint">截图保存下方小计划，添加慕言后私发确认。</p><section id="receiptPlan" class="summary-card receipt-plan" aria-label="已提交的这次的小计划"></section><p id="savedReceiptCodeHint" class="field-help" hidden>本机小计划未保留验证码，请用提交时保存的验证码查询。</p><a id="receiptManageLink" class="booking-manage-link receipt-manage-link" href="booking-manage.html" hidden>查询／修改我的预约 ↗</a></section>
   <button id="retryContactConnection" type="button" class="secondary" hidden>重新连接预约服务</button>
   <p id="contactFooter" class="dialog-foot">档期与费用以双方沟通确认为准。</p><a class="result-home-link home-link" data-booking-return href="./#top">进入官网 <span aria-hidden="true">↗</span></a>
   </div>
 </dialog>
-<dialog id="successCelebration" class="success-celebration" aria-label="提交完成" hidden><div class="completion-halo" aria-hidden="true"></div><div id="completionPetals" class="completion-petals" aria-hidden="true"></div><div class="completion-card"><span class="eyebrow">慕言 · 次元映像</span><div class="completion-check" aria-hidden="true"><svg width="42" height="42" viewBox="0 0 32 32" fill="none"><path d="m8 16 5 5 11-12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2>这份期待，已收到</h2><p>下一步，一起把细节安排好。</p></div><button id="skipCompletion" type="button" class="completion-skip">查看小计划与联系方式 ↗</button></dialog>
+<dialog id="successCelebration" class="success-celebration" aria-label="提交完成" hidden><div class="completion-halo" aria-hidden="true"></div><div id="completionPetals" class="completion-petals" aria-hidden="true"></div><div class="completion-card"><span class="eyebrow">慕言的 COS 摄影</span><div class="completion-check" aria-hidden="true"><svg width="42" height="42" viewBox="0 0 32 32" fill="none"><path d="m8 16 5 5 11-12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2>这份期待，已收到</h2><p>下一步，一起把细节安排好。</p></div><button id="skipCompletion" type="button" class="completion-skip">查看小计划与联系方式 ↗</button></dialog>
 </body>
 </html>

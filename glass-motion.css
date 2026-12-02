@@ -8,7 +8,11 @@ body{isolation:isolate}
 .entry-boot .glass-ambient{opacity:0}
 .glass-surface{position:relative}
 .glass-sheen{position:absolute;inset:0 0 auto;height:180px;max-height:100%;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:2;contain:paint}
-.glass-sheen>i{position:absolute;inset:-30% -25%;background:linear-gradient(112deg,transparent 30%,#ffffff00 38%,#ffffff75 49%,#ffffff00 63%,transparent 70%);pointer-events:none}
+.glass-sheen>i{
+  position:absolute;inset:-30% -25%;pointer-events:none;
+  background:linear-gradient(109deg,transparent 29%,#c8eaf72b 41%,#fff9 49%,#dacdf560 53%,#fff6 57%,transparent 69%);
+}
+.card>.glass-sheen{height:100%}
 .glass-motion-ready .reveal.in{animation:none}
 .glass-motion-ready .grid.gallery-entering .photo-block{animation:none}
 .glass-motion-ready :is(.service-lead,.price-card,.portrait-terms,.extra-card,.fx-card,.contact-channel,.policy-notice,.backup-notice,.retouch-guide,.price-example){box-shadow:inset 0 1px 0 #ffffffeb,0 0 0 1px #cce2f252,0 8px 24px #749ab60c}
@@ -22,14 +26,23 @@ body{isolation:isolate}
 .glass-touch{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:3;contain:paint}
 .glass-touch>i{position:absolute;display:block;border-radius:50%;background:radial-gradient(circle,#ffffffc2 0%,#c0e6fa80 28%,#a9d5ef24 52%,transparent 71%);pointer-events:none}
 .snow-booking-cta{position:relative;overflow:hidden;isolation:isolate}
-.snow-booking-cta::before{content:'';position:absolute;inset:-35% 0;background:linear-gradient(110deg,transparent 28%,#ffffff73 49%,transparent 70%);transform:translateX(-140%);opacity:0;pointer-events:none}
+.snow-booking-cta::before{
+  content:"";position:absolute;inset:-35% 0;pointer-events:none;opacity:0;
+  background:linear-gradient(108deg,transparent 26%,#dce8fb40 41%,#ffffffa3 48%,#d2c7f556 55%,transparent 70%);
+  transform:translateX(-140%);
+}
 .snow-booking-cta-copy,.snow-booking-cta-arrow{position:relative;z-index:1}
 .reading-progress{box-shadow:0 0 9px #92c5e780;background:linear-gradient(90deg,#a8d9f2,#80b8dc,#d4ecfa)}
 .faq .plus,.fold-chevron,.contact-fold>summary span{transition:transform .28s var(--glass-ease),background-color .2s ease}
-.glass-motion-ready .lb.show{animation:glass-modal-in .22s var(--glass-ease)}
-.glass-motion-ready .booking-panel,.glass-motion-ready .social-code-panel{animation:glass-panel-in .34s var(--glass-ease)}
-@keyframes glass-modal-in{from{opacity:.55}to{opacity:1}}
-@keyframes glass-panel-in{from{opacity:.6;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes glass-modal-in{from{opacity:.38}to{opacity:1}}
+@keyframes glass-panel-in{
+  from{opacity:.34;translate:0 23px;scale:.966}
+  to{opacity:1;translate:0 0;scale:1}
+}
+@keyframes glass-scroll-cue{
+  0%,100%{translate:0 0;opacity:.85}
+  44%{translate:0 4px;opacity:1}
+}
 @keyframes glass-blue-drift{0%,100%{transform:translate3d(0,0,0) scale(1);opacity:.42}50%{transform:translate3d(13%,12%,0) scale(1.1);opacity:.68}}
 @keyframes glass-lilac-drift{0%,100%{transform:translate3d(0,0,0) scale(1);opacity:.4}50%{transform:translate3d(-14%,-10%,0) scale(1.08);opacity:.62}}
 @keyframes glass-star-breathe{0%,100%{transform:translateY(0) rotate(5deg) scale(1);opacity:.6}50%{transform:translateY(-4px) rotate(13deg) scale(1.08);opacity:1}}
@@ -41,8 +54,13 @@ body{isolation:isolate}
   .hero-star{animation:glass-star-breathe 7s ease-in-out infinite;animation-play-state:paused}
   .star-two{animation-delay:-3.5s}
   .hero.motion-visible .hero-star{animation-play-state:running}
-  .service-lead.motion-visible .snow-booking-cta::before{animation:glass-cta-light 9s ease-in-out 2s infinite}
-  .glass-motion-ready .has-selection-track[data-track-ready]>.selection-track{transition:transform .42s var(--glass-ease),width .32s var(--glass-ease),height .22s ease}
+  .hero.motion-visible .scroll-hint>span{display:inline-block;animation:glass-scroll-cue 1.45s ease-in-out 1.8s 3}
+  .service-lead.motion-visible .snow-booking-cta::before{animation:glass-cta-light 7.5s ease-in-out 1.15s 3}
+  .glass-motion-ready .has-selection-track[data-track-ready]>.selection-track{
+    transition:transform .51s var(--glass-ease),width .4s var(--glass-ease),height .32s var(--glass-ease);
+  }
+  .glass-motion-ready :is(.lb.show,.booking-modal:not([hidden]),.social-code-modal:not([hidden])){animation:glass-modal-in .31s var(--glass-ease)}
+  .glass-motion-ready :is(.booking-panel,.social-code-panel){animation:glass-panel-in .48s var(--glass-ease)}
   .glass-motion-ready :is(.work-tab,.price-tab,.cat-tab,.note-tab,.contact-copy,.booking-button,.snow-booking-cta,.refresh-btn){transition:transform .18s var(--glass-ease),background-color .25s ease,color .25s ease,box-shadow .25s ease}
   .glass-motion-ready :is(.work-tab,.price-tab,.cat-tab,.note-tab,.contact-copy,.booking-button,.refresh-btn):active{transform:scale(.98)}
   .glass-motion-ready .quick-action .comfort-icon{transition:transform .28s var(--glass-ease)}
@@ -52,10 +70,11 @@ body{isolation:isolate}
 }
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
   .glass-motion-ready :is(.price-card,.contact-card):hover{transform:translateY(-3px);border-color:#c3e0f1;box-shadow:inset 0 1px 0 #fff,0 9px 28px #6899bc24}
-  .glass-motion-ready .card img{transition:transform .65s var(--glass-ease)}
-  .glass-motion-ready .card:hover img{transform:scale(1.018)}
+  .glass-motion-ready .card img{transition:transform .7s var(--glass-ease)}
+  .glass-motion-ready .card:hover img{transform:scale(1.035)}
 }
-.glass-motion-paused :is(.glass-ambient>span,.hero-star),.entry-boot :is(.glass-ambient>span,.hero-star),body.dialog-is-open :is(.glass-ambient>span,.hero-star),.glass-motion-paused .snow-booking-cta::before,.entry-boot .snow-booking-cta::before,body.dialog-is-open .snow-booking-cta::before{animation-play-state:paused!important}
+:is(.glass-motion-paused,.entry-boot,body.dialog-is-open) :is(.glass-ambient>span,.hero-star,.scroll-hint>span),
+:is(.glass-motion-paused,.entry-boot,body.dialog-is-open) .snow-booking-cta::before{animation-play-state:paused!important}
 @media(max-width:720px){.quick-actions .selection-track{border-radius:13px}}
 @media(prefers-reduced-motion:reduce){
   .glass-ambient,.glass-sheen,.glass-touch{display:none}

@@ -45,17 +45,40 @@
 .cz-price-grid .package-retouch-compare{gap:3px;padding-top:8px}.package-retouch-compare .retouch-upgrade-value{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px;line-height:1.5}.retouch-upgrade-value>small{font-size:12px;font-weight:450}.retouch-upgrade-value>b{font-size:22px;font-weight:700;color:#2f789d;font-variant-numeric:tabular-nums}.package-retouch-compare .retouch-standalone{font-size:12px;color:#6b8599}.package-retouch-compare .retouch-saving{font-size:12px;font-weight:550;color:#3e7e91}
 #notes .notes-layout{align-items:start;gap:20px}#notes .notes-overview,#notes .notes-content{position:static;top:auto;min-width:0;display:flex;flex-direction:column;gap:16px}#notes .notes-overview>.backup-notice,#notes .notes-overview>.benefit-fold,#notes .notes-content>.notice-fold,#notes .notes-content>.booking-arrangements{margin:0}#notes .notes-overview>.policy-notice{margin:0}#notes .notes-overview>.benefit-fold{width:100%}
 .snow-fee-fold{margin:20px 0 0}.snow-fee-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.snow-fee-option{min-width:0;padding:15px;border:1px solid #d1e5f2;border-radius:14px;background:#f5fbffb0}.snow-fee-option h3{font-size:15px;line-height:1.7;color:#3e7393;margin:0 0 11px}.snow-fee-option dl{margin:0}.snow-fee-option dl>div{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:5px 12px;padding:8px 0;border-top:1px solid #dfebf3;font-size:13px;line-height:1.8;color:#5a7c95}.snow-fee-option dd{margin:0;font-variant-numeric:tabular-nums}.snow-fee-option .snow-fee-total{color:#366f92;font-weight:550}.snow-fee-total dd>span{display:block;font-size:12px;font-weight:400}.snow-fee-allin{margin:15px 0 0;font-size:13px;line-height:1.9;color:#517e98}.snow-fee-allin strong{font-weight:650;display:block;color:#356f93}.snow-fee-allin>span{display:block}
-.snow-booking-title{grid-column:1;min-width:0;line-height:1.7}.snow-booking-notice .snow-booking-title>strong,.snow-booking-description strong{font-size:15px;font-weight:700}.snow-booking-place,.snow-booking-rest{font-size:12px;font-weight:400;color:#6a8498}.snow-booking-place{white-space:normal}.snow-booking-pricing{width:112px}.snow-booking-price{font-size:14px;font-weight:450}.snow-booking-amount{font-size:20px;font-weight:450;letter-spacing:0}.snow-booking-unit{font-size:12px;font-weight:400}.snow-booking-cta{font-weight:450;font-size:13px}.snow-booking-notice .snow-booking-cta-copy{font-weight:450}.snow-booking-description .snow-booking-fee strong{font-size:14px}
-@media(max-width:720px){#notes .notes-layout{grid-template-columns:1fr;gap:18px}#notes .notes-overview,#notes .notes-content{gap:16px}.portrait-deliverables>strong{font-size:31px}.portrait-deliverables>strong>span{font-size:15px}.portrait-deliverables>.portrait-guarantee{font-size:12px}.snow-fee-options{grid-template-columns:1fr;gap:12px}.snow-booking-notice .snow-booking-title>strong,.snow-booking-description strong{font-size:14px}.snow-booking-description .snow-booking-fee strong{font-size:13px}.snow-booking-pricing{width:102px}}
+.snow-booking-title{grid-column:1;min-width:0;line-height:1.7}.snow-booking-notice .snow-booking-title>strong,.snow-booking-description strong{font-size:15px;font-weight:700}.snow-booking-place,.snow-booking-rest{font-size:12px;font-weight:400;color:#6a8498}.snow-booking-place{white-space:normal}.snow-booking-pricing{width:148px}.snow-booking-price{font-size:14px;font-weight:450}.snow-booking-amount{font-size:20px;font-weight:450;letter-spacing:0}.snow-booking-unit{font-size:12px;font-weight:400}.snow-booking-cta{font-weight:450;font-size:13px}.snow-booking-notice .snow-booking-cta-copy{font-weight:450}.snow-booking-description .snow-booking-fee strong{font-size:14px}
+@media(max-width:720px){#notes .notes-layout{grid-template-columns:1fr;gap:18px}#notes .notes-overview,#notes .notes-content{gap:16px}.portrait-deliverables>strong{font-size:31px}.portrait-deliverables>strong>span{font-size:15px}.portrait-deliverables>.portrait-guarantee{font-size:12px}.snow-fee-options{grid-template-columns:1fr;gap:12px}.snow-booking-notice .snow-booking-title>strong,.snow-booking-description strong{font-size:14px}.snow-booking-description .snow-booking-fee strong{font-size:13px}.snow-booking-pricing{width:118px}}
 @media(max-width:359px){.portrait-deliverables>strong{font-size:27px}.portrait-deliverables>strong>span{font-size:13px}.retouch-upgrade-value>b{font-size:20px}}
 
 /* 2.6.15: clearer guarantees and snow service hierarchy. */
 #price-zp .portrait-deliverables>.portrait-guarantee{font-size:16px;font-weight:700;color:#326d91;line-height:1.5}.portrait-order-total>.portrait-pickup{display:block;font-size:13px;font-weight:700;line-height:1.8;color:#3d7798}
 .snow-fee-fold .snow-fee-allin{margin:0 0 18px}.snow-fee-fold .snow-fee-allin>strong{font-size:20px;font-weight:750;line-height:1.65;margin-bottom:7px}.snow-fee-fold .snow-fee-allin>span{font-size:13px;font-weight:400;line-height:1.9}
-.snow-booking-notice .snow-booking-title,.snow-booking-notice .snow-booking-place,.snow-booking-notice .snow-booking-description,.snow-booking-notice .snow-booking-rest{font-weight:700;color:#356e93}.snow-booking-notice .snow-booking-price,.snow-booking-notice .snow-booking-amount,.snow-booking-notice .snow-booking-unit{font-weight:700;color:#245f88}.snow-booking-notice .snow-booking-amount{font-size:24px}.snow-booking-notice .snow-booking-cta-copy{font-weight:700}.snow-booking-notice .snow-booking-cta-copy>span{font-weight:450}
-#top.hero{padding-top:84px}#top .hero-intro{padding-bottom:19px}#top .hero-slogan{font-size:18px;line-height:1.7;font-weight:650;max-width:none}
-@media(max-width:720px){#top.hero{padding-top:70px}#top .hero-intro{padding-bottom:12px}#top .hero-slogan{font-size:16px;line-height:1.65;letter-spacing:0}.snow-fee-fold .snow-fee-allin>strong{font-size:18px}.snow-booking-notice .snow-booking-amount{font-size:23px}}
-@media(max-width:359px){#top .hero-slogan{font-size:14.5px}#price-zp .portrait-deliverables>.portrait-guarantee{font-size:14px}}
+.snow-booking-notice .snow-booking-title,.snow-booking-notice .snow-booking-place,.snow-booking-notice .snow-booking-description,.snow-booking-notice .snow-booking-rest{font-weight:700;color:#356e93}.snow-booking-notice .snow-booking-price,.snow-booking-notice .snow-booking-amount,.snow-booking-notice .snow-booking-unit{font-weight:700;color:#245f88}.snow-booking-notice .snow-booking-amount{font-size:clamp(29px,3vw,38px);font-weight:800;letter-spacing:-.025em}.snow-booking-notice .snow-booking-unit{font-size:14px}.snow-booking-notice .snow-booking-cta-copy{font-weight:700}.snow-booking-notice .snow-booking-cta-copy>span{font-weight:450}
+#top.hero{padding:100px 0 0}
+#top .hero-intro{
+  display:flex;justify-content:center;align-items:baseline;gap:clamp(8px,2.2vw,30px);
+  max-width:780px;margin:0 auto;padding:4px 24px 17px;text-align:center;
+}
+#top .hero-tagline{
+  margin:0;font-size:clamp(1.68rem,3.28vw,2.64rem);line-height:1.22;
+  letter-spacing:.025em;font-weight:700;color:#30566d;white-space:nowrap;
+}
+#top .hero-tagline strong{font-weight:800;color:#225d84;background:linear-gradient(transparent 74%,#cde7f6 74%)}
+#top :is(.hero-quality,.hero-price){
+  margin:0;font-size:clamp(1.23rem,2.2vw,1.56rem);line-height:1.18;
+  font-weight:650;letter-spacing:.06em;color:#4b728c;white-space:nowrap;
+}
+#top .hero-quality{position:relative;top:calc(-1 * clamp(7px,1.45vw,11px))}
+@media(max-width:720px){
+  #top.hero{padding-top:83px}
+  #top .hero-intro{padding:3px 12px 13px}
+  #top .hero-quality{top:-10px}
+  #top .hero-tagline{font-size:clamp(1.3rem,5.68vw,1.896rem)}
+  #top :is(.hero-quality,.hero-price){font-size:clamp(.94rem,4.28vw,1.25rem);letter-spacing:.035em}
+  .snow-fee-fold .snow-fee-allin>strong{font-size:18px}
+  .snow-booking-notice .snow-booking-amount{font-size:30px}
+  .snow-booking-notice .snow-booking-unit{font-size:13px}
+}
+@media(max-width:359px){#price-zp .portrait-deliverables>.portrait-guarantee{font-size:14px}}
 
 /* 2.6.16: show basic processing value and align direct-contact information. */
 

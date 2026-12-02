@@ -71,15 +71,19 @@
     }
     if(!body.children.length){const text=document.createElement('p');text.textContent='当前没有可选项目，请稍后重试。';body.append(text);}
   }
-  function renderCalendar(){
+  function renderCalendar(direction=0){
     body.replaceChildren();const y=month.getFullYear(),m=month.getMonth();
     const bar=document.createElement('div');bar.className='calendar-nav';
+    let monthControl=null;
     for(const [offset,label] of [[-1,'上个月'],[1,'下个月']]){
       const button=document.createElement('button');button.type='button';button.textContent=offset<0?'‹':'›';button.setAttribute('aria-label',label);
-      button.addEventListener('click',()=>{month=new Date(y,m+offset,1);renderCalendar();});bar.append(button);
+      button.addEventListener('click',()=>{month=new Date(y,m+offset,1);renderCalendar(offset);});
+      if(offset===direction)monthControl=button;
+      bar.append(button);
     }
     const heading=document.createElement('strong');heading.textContent=y+'年 '+(m+1)+'月';bar.insertBefore(heading,bar.lastChild);body.append(bar);
     const grid=document.createElement('div');grid.className='calendar-grid';
+    if(direction)grid.dataset.direction=direction>0?'next':'previous';
     for(const day of ['一','二','三','四','五','六','日']){const text=document.createElement('span');text.className='calendar-weekday';text.textContent=day;grid.append(text);}
     const offset=(new Date(y,m,1).getDay()+6)%7,count=new Date(y,m+1,0).getDate();
     for(let i=0;i<offset;i++){const blank=document.createElement('span');blank.setAttribute('aria-hidden','true');grid.append(blank);}
@@ -89,6 +93,7 @@
       button.addEventListener('click',()=>choose(value));grid.append(button);
     }
     body.append(grid);
+    monthControl?.focus({preventScroll:true});
   }
   const pad=value=>String(value).padStart(2,'0');
   function renderTime(){
@@ -96,6 +101,7 @@
     const min=source.dataset.timeMin||'',value=pad(timeDraft.hour)+':'+pad(timeDraft.minute),startsRange=Boolean(source.dataset.timeRangeNext);
     const valid=(!min||value>min)&&(!startsRange||value<'23:59');
     const preview=document.createElement('p');preview.className='picker-time-value';preview.textContent=value;
+    if(timeDraft.focus)preview.classList.add('is-adjusted');
     const hint=document.createElement('p');hint.className='picker-time-hint';hint.textContent=min?'请选择晚于 '+min+' 的结束时间':startsRange?'确认开始时间后，继续选择结束时间。':'分别点选小时和分钟';
     body.append(preview,hint);
     const columns=document.createElement('div');columns.className='picker-time-columns';

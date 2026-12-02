@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#edf8ff">
@@ -28,7 +29,7 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
     seen=false;try{sessionStorage.removeItem(seenKey)}catch{}
   }
   const allowed=()=>!seen&&!reduced.matches&&!!Element.prototype.animate;
-  const boot=window.muyanEntryBoot={active:false,pending:allowed(),startedAt:0,onStart:null,onStop:null,timer:0};
+  const boot=window.muyanEntryBoot={active:false,pending:allowed(),startedAt:0,duration:2000,onStart:null,onStop:null,timer:0};
   const events=['wheel','touchstart','pointerdown','keydown'];
   let template=null;
   boot.release=(notify=true,completed=false)=>{
@@ -55,7 +56,7 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
     boot.active=true;boot.startedAt=performance.now();
     document.documentElement.classList.add('entry-boot');
     events.forEach(name=>addEventListener(name,cancel,{passive:true}));
-    clearTimeout(boot.timer);boot.timer=setTimeout(cancel,2000);
+    clearTimeout(boot.timer);boot.timer=setTimeout(cancel,boot.duration);
     boot.onStart?.();
   };
   const observer=new MutationObserver(()=>{
@@ -81,18 +82,18 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
   reduced.addEventListener?.('change',()=>{if(reduced.matches)cancel()});
 })();
 </script>
-<link rel="preload" as="script" href="entry-motion.js?v=3.0" fetchpriority="high">
-<link rel="stylesheet" href="entry-motion.css?v=3.0" fetchpriority="high">
+<link rel="preload" as="script" href="entry-motion.js?v=3.0.6-7e7c548b5c41" fetchpriority="high">
+<link rel="stylesheet" href="entry-motion.css?v=3.0.6-d964227d85ad" fetchpriority="high">
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1a8183bf36274076bf25a117293b9989"}'></script><!-- End Cloudflare Web Analytics -->
-<title>慕言·次元映像 | 正片·场照·特效</title>
-<meta name="muyan-site-version" content="3.0.5">
+<title>慕言的 COS 摄影 | 正片·场照·特效</title>
+<meta name="muyan-site-version" content="3.0.6">
 <meta name="muyan-design-revision" content="20261118-local-marketing-3.0">
-<meta name="description" content="慕言·次元映像，重庆 COS 摄影。浏览正片、场照与特效作品，了解拍摄价格、拍摄须知，通过 QQ 或微信沟通约拍。">
+<meta name="description" content="慕言的 COS 摄影，坐标重庆。浏览正片、场照与特效作品，了解拍摄价格、拍摄须知，通过 QQ 或微信沟通约拍。">
 <link rel="canonical" href="https://muyancos.cn/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_CN">
-<meta property="og:site_name" content="慕言·次元映像">
-<meta property="og:title" content="慕言·次元映像 | 重庆 COS 摄影">
+<meta property="og:site_name" content="慕言的 COS 摄影">
+<meta property="og:title" content="慕言的 COS 摄影 | 重庆约拍">
 <meta property="og:description" content="提供优质服务，上乘质量，适中价格！查看正片、场照、特效作品与拍摄价格，联系慕言约拍。">
 <meta property="og:url" content="https://muyancos.cn/">
 <meta property="og:image" content="https://muyancos.cn/images/rem-anime-hero-hq.webp">
@@ -101,17 +102,17 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
 <meta property="og:image:alt" content="慕言的蕾姆主题 COS 摄影作品">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9D%84%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="preload" as="image" href="images/rem-anime-hero-hq.webp" imagesrcset="images/responsive/hero-768-0c8b187f6b83.webp 768w, images/responsive/hero-1280-6da5c670e85c.webp 1280w, images/rem-anime-hero-hq.webp 2048w" imagesizes="(max-width: 350px) and (max-height: 700px) 208px, (max-width: 720px) and (max-height: 700px) 240px, (max-width: 720px) calc(100vw - 32px), (max-width: 1240px) calc(100vw - 80px), 1160px" type="image/webp" fetchpriority="high">
-<link rel="stylesheet" href="rem-studio.css?v=3.0.3">
-<link rel="stylesheet" href="compact-layout.css?v=3.0">
-<link rel="stylesheet" href="glass-sections.css?v=3.0">
+<link rel="stylesheet" href="rem-studio.css?v=3.0.6-1bcbd0784830">
+<link rel="stylesheet" href="compact-layout.css?v=3.0.6-620676f2028a">
+<link rel="stylesheet" href="glass-sections.css?v=3.0.6-dfc1dab790aa">
 <link rel="stylesheet" href="booking.css?v=3.0.3">
-<link rel="stylesheet" href="booking-customer.css?v=3.0.4">
+<link rel="stylesheet" href="booking-customer.css?v=3.0.6-4bcc3150e1dd">
 <link rel="stylesheet" href="booking-details.css?v=3.0">
-<link rel="stylesheet" href="mobile-refinements.css?v=3.0">
-<link rel="stylesheet" href="glass-motion.css?v=3.0">
-<link rel="stylesheet" href="marketing-pricing.css?v=3.0.3-7">
+<link rel="stylesheet" href="mobile-refinements.css?v=3.0.6-bad04ac3010c">
+<link rel="stylesheet" href="glass-motion.css?v=3.0.6-8edcdd1123ff">
+<link rel="stylesheet" href="marketing-pricing.css?v=3.0.6-64405f10d843">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://muyancos.cn/#website","url":"https://muyancos.cn/","name":"慕言·次元映像","inLanguage":"zh-CN","publisher":{"@id":"https://muyancos.cn/#photographer"}},{"@type":"Person","@id":"https://muyancos.cn/#photographer","name":"慕言","url":"https://muyancos.cn/","jobTitle":"COS摄影师"},{"@type":"Service","@id":"https://muyancos.cn/#photography-service","name":"重庆COS摄影与后期服务","url":"https://muyancos.cn/#price","serviceType":["正片摄影","漫展场照","特效与合成后期"],"provider":{"@id":"https://muyancos.cn/#photographer"},"areaServed":{"@type":"City","name":"重庆"},"description":"提供正片、漫展场照、特效与合成后期服务，具体拍摄地点与档期以每次通知及双方沟通确认为准。"}]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://muyancos.cn/#website","url":"https://muyancos.cn/","name":"慕言的 COS 摄影","inLanguage":"zh-CN","publisher":{"@id":"https://muyancos.cn/#photographer"}},{"@type":"Person","@id":"https://muyancos.cn/#photographer","name":"慕言","url":"https://muyancos.cn/","jobTitle":"COS摄影师"},{"@type":"Service","@id":"https://muyancos.cn/#photography-service","name":"重庆COS摄影与后期服务","url":"https://muyancos.cn/#price","serviceType":["正片摄影","漫展场照","特效与合成后期"],"provider":{"@id":"https://muyancos.cn/#photographer"},"areaServed":{"@type":"City","name":"重庆"},"description":"提供正片、漫展场照、特效与合成后期服务，具体拍摄地点与档期以每次通知及双方沟通确认为准。"}]}
 </script>
 </head>
 <body>
@@ -119,12 +120,13 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
   <div class="entry-wash"></div>
   <div class="entry-mist entry-mist-blue"></div><div class="entry-mist entry-mist-lilac"></div><div class="entry-mist entry-mist-white"></div>
   <div class="entry-aura"></div>
+  <div class="entry-lens"></div>
   <div class="entry-identity">
     <svg class="entry-bow" viewBox="0 0 100 76" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M47 31C33 15 15 8 14 26C13 42 34 42 47 34M53 31C67 15 85 8 86 26C87 42 66 42 53 34"/><path d="M47 29Q50 26 53 29L54 35Q50 39 46 35ZM47 36C44 47 37 52 32 62L42 57L44 65C48 52 50 43 50 37M53 36C57 47 64 51 70 60L60 57L58 64C53 53 51 43 50 37"/></svg>
-    <span class="entry-title">慕言·次元映像</span><span class="entry-subtitle">提供优质服务，上乘质量，适中价格！</span>
+    <span class="entry-title">慕言的 COS 摄影</span><span class="entry-subtitle">提供优质服务，上乘质量，适中价格！</span>
   </div>
 </div>
-<script src="entry-motion.js?v=3.0" async fetchpriority="high"></script>
+<script src="entry-motion.js?v=3.0.6-7e7c548b5c41" async fetchpriority="high"></script>
 <div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
 
 <!-- 导航 -->
@@ -138,7 +140,7 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
       <li><a href="#contact">联系</a></li>
     </ul>
     <button class="burger" id="burger" aria-label="打开菜单" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
-    <div class="nav-booking-actions">
+    <div class="nav-booking-actions" role="group" aria-label="预约服务">
       <a class="nav-lookup-link" href="booking-manage.html" aria-label="查询或修改预约">查预约</a>
       <a class="nav-booking-link booking-button" href="booking.html" aria-label="前往预约或排单"><span><span class="nav-booking-prefix">前往</span>预约/排单</span><span class="nav-booking-arrow" aria-hidden="true">↗</span></a>
     </div>
@@ -148,20 +150,21 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
 <!-- 首屏 -->
 <header class="hero" id="top">
   <div class="hero-intro">
-    <h1 class="art-title">慕言·次元映像</h1>
-    <p class="hero-slogan">提供优质服务，上乘质量，适中价格！</p>
+    <h1 class="art-title hero-tagline"><span>提供</span><strong>优质服务</strong></h1>
+    <p class="hero-quality">上乘质量</p>
+    <p class="hero-price">适中价格</p>
   </div>
   <div class="hero-stage">
     <img class="hero-photo" src="images/rem-anime-hero-hq.webp" srcset="images/responsive/hero-768-0c8b187f6b83.webp 768w, images/responsive/hero-1280-6da5c670e85c.webp 1280w, images/rem-anime-hero-hq.webp 2048w" sizes="(max-width: 350px) and (max-height: 700px) 208px, (max-width: 720px) and (max-height: 700px) 240px, (max-width: 720px) calc(100vw - 32px), (max-width: 1240px) calc(100vw - 80px), 1160px" width="2048" height="1152" fetchpriority="high" decoding="async" alt="蕾姆主题COS摄影作品">
     <span class="hero-rem" aria-hidden="true"><img src="images/rem-brand-avatar.webp" width="512" height="512" alt=""><i class="rem-bow"></i></span>
     <span class="hero-star star-one" aria-hidden="true">✧</span><span class="hero-star star-two" aria-hidden="true">✧</span>
   </div>
-  <div class="hero-tail"><p class="site-update">网站更新于 <time datetime="2026-12-01">2026年12月1日</time></p><a href="#works" class="scroll-hint">向下滚动 <span aria-hidden="true">↓</span></a></div>
+  <div class="hero-tail"><p class="site-update">网站更新于 <time datetime="2026-12-02">2026年12月2日</time></p><a href="#works" class="scroll-hint">向下滚动 <span aria-hidden="true">↓</span></a></div>
 </header>
 <main>
   <div class="service-intro service-lead">
-    <p class="sub">重庆摄影 · 正片 / 场照 / 后期 / 特效 / 远距离拍摄，可选包接包送</p>
-    <p class="snow-booking-notice"><span class="snow-booking-title"><strong>主城出发雪景摄影约拍</strong><span class="snow-booking-place">｜仙女山等雪景地。</span></span><span class="snow-booking-description"><span><strong>拍摄，接送都是我</strong><span class="snow-booking-rest">，带你轻松拍雪景</span></span><span class="snow-booking-fee"><strong>可当天来回 · 一口价无额外收费</strong></span></span><span class="snow-booking-pricing"><span class="snow-booking-price"><span class="snow-booking-amount">650</span><span class="snow-booking-unit">元／人</span></span><small class="snow-booking-included">双人拼单价</small><small class="snow-booking-solo">单人 1200 元／人</small></span><a class="snow-booking-cta" href="booking.html?type=snow&amp;from=top"><span class="snow-booking-cta-copy">填写雪景预约意向<span>确认细节 · 预约雪景拍摄</span></span><span class="snow-booking-cta-arrow" aria-hidden="true">→</span></a></p>
+    <p class="sub">重庆摄影 · 正片 / 场照 / 后期 / 特效 / 远距离拍摄包接包送</p>
+    <p class="snow-booking-notice"><span class="snow-booking-title"><strong>主城出发雪景摄影约拍</strong><span class="snow-booking-place">｜仙女山等雪景地。</span></span><span class="snow-booking-description"><span><strong>拍摄，接送都是我</strong><span class="snow-booking-rest">，带你轻松拍雪景</span></span><span class="snow-booking-fee"><strong>可当天来回 · 一口价无额外收费</strong></span></span><span class="snow-booking-pricing"><span class="snow-booking-price" role="group" aria-label="双人拼单"><span class="snow-booking-amount">648</span><span class="snow-booking-unit">元／人</span></span><small class="snow-booking-solo">单人 1199 元</small></span><a class="snow-booking-cta" href="booking.html?type=snow&amp;from=top"><span class="snow-booking-cta-copy">填写雪景预约意向<span>确认细节 · 预约雪景拍摄</span></span><span class="snow-booking-cta-arrow" aria-hidden="true">→</span></a></p>
   </div>
   <!-- 正片 -->
   <section id="works">
@@ -218,6 +221,11 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
 </header>
     <div class="price-panel active" id="price-zp">
       <div class="price-grid">
+        <aside class="portrait-terms" id="portrait-quality" aria-label="正片成片说明">
+          <p><strong>正片成片张数不设上限。</strong>保底成片都是不同动作或景别。</p>
+          <p>每拍一会，我会和你一起看图，现场调整，删掉废片、重复片和你不喜欢的照片。</p>
+          <p>筛选后的照片都会基础后期，<strong>超出保底的图也会全返图。</strong></p>
+        </aside>
         <div class="price-card portrait-price-card reveal" aria-describedby="portraitDelivery">
           <h4>🧍 单人正片</h4>
           <p class="portrait-deliverables"><span class="portrait-guarantee">保底</span><strong>15<span>张成片</span></strong></p>
@@ -237,9 +245,10 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
           <dl class="portrait-payment"><div><dt>定金</dt><dd>180 <small>元</small></dd></div><div><dt>尾款</dt><dd>249 <small>元</small></dd></div></dl>
         </div>
         <aside class="portrait-terms" id="portraitDelivery" aria-labelledby="portraitDeliveryTitle">
-          <h4 id="portraitDeliveryTitle">单人 / 双人正片 · 共同拍摄说明</h4>
-          <p>含拍摄基础后期；拍摄所需杂费另计，具体项目及金额预约前私聊确认。</p>
-          <p><strong>正片成片张数不设上限</strong>，<strong>保底单人15张、双人20张可用成片</strong>；单场基础拍摄时长<strong>最多3小时</strong>。</p><p class="portrait-overtime">如需要超时拍摄：<strong>50元 / 半小时</strong>，不足半小时按半小时计；是否延长及费用先协商确认。</p>
+          <h4 id="portraitDeliveryTitle">单人／双人正片 · 拍摄时长与费用</h4>
+          <p>单场基础拍摄<strong>最多 3 小时</strong>。</p>
+          <p class="portrait-overtime">需要延长时先协商。超时按<strong>50 元／半小时</strong>计费，不足半小时按半小时计。</p>
+          <p>拍摄所需杂费另计，具体项目及金额预约前私聊确认。</p>
         </aside>
         <div class="price-card retouch-addon reveal">
           <h4>💎 推荐增购</h4>
@@ -248,7 +257,7 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
           <div class="ver">精修自愿增购，可减免当次拍摄杂费（具体私聊）。</div>
         </div>
         <div class="price-card group-price-card reveal">
-          <h4>👨‍👩‍👧 团片 · 和同伴一起出片</h4>
+          <h4>👨‍👩‍👧 团片 · 和伙伴一起出片</h4>
           <div class="ver">3 人起拍 · 每人费用一眼看懂</div>
           <div class="tier"><span class="name">3 人同行</span><span class="money">160<small> 元/位</small></span></div>
           <div class="tier"><span class="name">4 人同行</span><span class="money">150<small> 元/位</small></span></div>
@@ -395,8 +404,8 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
         <li>成片默认多平台展示，如介意请说明。</li>
       </ol>
     </aside>
-      <aside class="backup-notice" aria-labelledby="backup-title"><h3 id="backup-title">照片备份服务</h3><p><strong>底片至少保留 1 个月<br>普修后的一次后期至少保留 1 年<br>返图给我的成片永久保存</strong></p><p>接收文件过期或需要重新获取时，可以联系我获取备份。底片和普修后的一次后期超过上述最低保存期限，也可以联系我确认是否仍有留存。</p></aside>
-      <details class="section-fold benefit-fold reveal">
+      <aside class="backup-notice" aria-labelledby="backup-title"><h3 id="backup-title"><span aria-hidden="true">🗂️</span> 照片备份服务</h3><p><strong>底片至少保留 1 个月<br>普修后的一次后期至少保留 1 年<br>返图给我的成片永久保存</strong></p><p>接收文件过期或需要重新获取时，可以联系我获取备份。底片和普修后的一次后期超过上述最低保存期限，也可以联系我确认是否仍有留存。</p></aside>
+      <details class="section-fold benefit-fold reveal" id="service-benefits">
       <summary><span aria-hidden="true">🎁</span><span class="fold-text">展开服务与福利</span><span class="fold-chevron" aria-hidden="true">＋</span></summary>
       <div class="section-fold-body">
       <div class="benefit-grid">
@@ -450,10 +459,10 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
         <p>📸 正片是<b>双方共同努力</b>的创作，以下规则提前说清，合作更愉快！</p>
       </div>
       <div class="faq-group reveal">
-        <h3>✅ 拍摄完成标准</h3>
+        <h3>📷 现场看图与返图</h3>
         <details class="faq">
-          <summary><span class="q">📷</span><span class="txt">拍多少张？什么时候视为完成？</span><span class="plus">+</span></summary>
-          <div class="faq-body">正片成片张数不设上限，保底<b>单人15张、双人20张可用成片</b>；单场基础拍摄时长<b>最多3小时</b>。如需要超时拍摄，按<b>50元 / 半小时</b>计费，不足半小时按半小时计；是否延长及费用先协商确认。</div>
+          <summary><span class="q">📷</span><span class="txt">现场怎么看图？哪些照片会返给我？</span><span class="plus">+</span></summary>
+          <div class="faq-body"><p>每拍一会，我会把刚拍的照片给你看。动作、表情或画面有想调整的地方，可以当场告诉我。</p><p>我们一起筛掉废片、重复片和你不喜欢的照片。选好的照片都会做基础后期，再一起返给你。</p></div>
         </details>
       </div>
       <div class="faq-group reveal">
@@ -466,14 +475,6 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
           <summary><span class="q">🙏</span><span class="txt">我（摄影）迟到了呢？</span><span class="plus">+</span></summary>
           <div class="faq-body">如果我（摄影）迟到：<ul><li>不超过 <b>30 分钟</b>：免<b>车费和拍摄所需杂费</b>。</li><li>超过 <b>30 分钟</b>、不超过 <b>1 小时</b>：<b>尾款减少30％</b>。</li><li>超过 <b>1 小时</b>：<b>免尾款</b>。</li></ul>按实际迟到时长对应一档计算，不叠加。现场确认。</div>
         </details>
-      </div>
-      <div class="faq-group reveal">
-        <h3>💰 定金与付款</h3>
-        <details class="faq">
-          <summary><span class="q">💳</span><span class="txt">定金规则？</span><span class="plus">+</span></summary>
-          <div class="faq-body">正片、场照、团片均适用上方的<b>定金规则</b>。突发情况原则上每人每年可保留定金并免费改期一次，定金有效期半年；超出次数或遇到特殊情况，可再协商安排。常规改期请<b>至少提前 7 天</b>说明。</div>
-        </details>
-
       </div>
       <div class="faq-group reveal">
         <h3>💬 沟通说明</h3>
@@ -620,10 +621,10 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
   <details class="section-fold snow-fee-fold">
       <summary><span aria-hidden="true">❄</span><span class="fold-text">雪景费用明细</span><span class="fold-chevron" aria-hidden="true">＋</span></summary>
       <div class="section-fold-body">
-        <p class="snow-fee-allin"><strong>一口价收费，无任何额外付费。</strong><span>一口价包含所有费用，无需额外付费；如有特殊需求（如多拍一天等），再单独协商。</span></p>
+        <p class="snow-fee-allin"><strong>一口价，无额外收费。</strong><span>多拍一天等特殊需求另议。</span></p>
         <div class="snow-fee-options">
-          <section class="snow-fee-option" aria-labelledby="snow-solo-fee-title"><h3 id="snow-solo-fee-title">单人雪景拍摄</h3><dl><div><dt>拍摄费用</dt><dd>1000 元</dd></div><div><dt>高速通行费、电费</dt><dd>200 元</dd></div><div class="snow-fee-total"><dt>一口价合计</dt><dd>1200 元/人</dd></div></dl></section>
-          <section class="snow-fee-option" aria-labelledby="snow-duo-fee-title"><h3 id="snow-duo-fee-title">双人拼单雪景拍摄</h3><dl><div><dt>拍摄费用</dt><dd>1100 元</dd></div><div><dt>高速通行费、电费</dt><dd>200 元</dd></div><div class="snow-fee-total"><dt>两人一口价合计</dt><dd>1300 元<span>折合 650 元/人</span></dd></div></dl></section>
+          <section class="snow-fee-option" aria-labelledby="snow-solo-fee-title"><h3 id="snow-solo-fee-title">单人雪景拍摄</h3><dl><div><dt>拍摄费用</dt><dd>999 元</dd></div><div><dt>高速通行费、电费</dt><dd>200 元</dd></div><div class="snow-fee-total"><dt>一口价合计</dt><dd>1199 元</dd></div></dl></section>
+          <section class="snow-fee-option" aria-labelledby="snow-duo-fee-title"><h3 id="snow-duo-fee-title">双人拼单雪景拍摄</h3><dl><div><dt>拍摄费用</dt><dd>1096 元</dd></div><div><dt>高速通行费、电费</dt><dd>200 元</dd></div><div class="snow-fee-total"><dt>两人一口价合计</dt><dd>1296 元<span>折合 648 元/人</span></dd></div></dl></section>
         </div>
       </div>
     </details>
@@ -632,7 +633,7 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
   <!-- 心里话 -->
     <div class="quote reveal">
       <span class="q-mark">💙</span>
-      <p>一点心里话：我希望成为<b>服务最用心的重庆摄影之一</b>，也会持续精进拍摄与后期，把除去成本后的一部分收入投入到拍摄体验与单主福利中——准备零食与较齐全的 coser 应急小物、人多时安排后勤带路、给再次约拍的单主赠送 6 寸打印相片；约单或推荐朋友约拍还可以领取色纸（一张价值 25 元，集齐 12 张可兑换一次单人正片，拍摄费用全免，另补 30 元车费）。希望你来这里不仅能得到喜欢的作品，也能拥有轻松、安心的拍摄体验。</p>
+      <p>我希望成为<b>服务最用心的重庆摄影之一</b>，也会持续精进拍摄与后期。希望你在这里拍到喜欢的作品，享受一次轻松、安心的<span class="quote-benefits-tail">拍摄。<a class="quote-benefits-link" id="quote-benefits-link" href="#service-benefits">查看服务与福利 <span aria-hidden="true">↗</span></a></span></p>
     </div>
 </main>
 
@@ -640,7 +641,7 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
 <footer id="contact">
   <div class="contact-shell">
     <section class="consultation-card" aria-labelledby="consultationTitle">
-      <div class="consultation-copy"><h2 id="consultationTitle">先聊聊你的拍摄想法</h2><p>在线填写预约，提交后把小计划发给慕言确认。</p><ol class="booking-mini-guide" aria-label="预约三步"><li><b aria-hidden="true">1</b><span>选类型</span></li><li><b aria-hidden="true">2</b><span>填写提交</span></li><li><b aria-hidden="true">3</b><span>联系确认</span></li></ol><a class="booking-manage-link" href="booking-manage.html">查询／修改预约 ↗</a></div>
+      <div class="consultation-copy"><h2 id="consultationTitle">先聊聊你的拍摄想法</h2><p>在线填写预约，提交后把小计划截图私发给慕言确认。</p><ol class="booking-mini-guide" aria-label="预约三步"><li><b aria-hidden="true">1</b><span>选类型</span></li><li><b aria-hidden="true">2</b><span>填写提交</span></li><li><b aria-hidden="true">3</b><span>联系确认</span></li></ol><a class="booking-manage-link" href="booking-manage.html">查询／修改预约 ↗</a></div>
       <a class="consultation-form-link booking-button" href="booking.html?from=contact">填写预约意向<span aria-hidden="true">↗</span></a>
     </section>
     <h2 class="f-brand">慕言 · 联系方式</h2>
@@ -710,7 +711,7 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
       <button type="button" class="contact-copy" id="shareSiteFooter">分享网页</button>
 
     </div>
-    <p style="margin-top:20px">© 2026 慕言·次元映像 · 正片 / 场照 / 特效</p>
+    <p style="margin-top:20px">© 2026 慕言的 COS 摄影 · 正片 / 场照 / 特效</p>
     <p class="site-interpretation">最终解释权归慕言所有。</p>
   </div>
 </footer>
@@ -780,11 +781,11 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
 </div>
 
 <script src="ui-primitives.js?v=3.0" defer></script>
-<script src="image-sizes.js?v=gallery-25db7ec8b5ae" defer></script>
-<script src="site-engine.js?v=gallery-22613d2c2f7a" defer></script>
-<script src="rem-ui.js?v=3.0.3" defer></script>
-<script src="booking-pickers.js?v=3.0.3" defer></script>
+<script src="image-sizes.js?v=gallery-1f1f20225d66" defer></script>
+<script src="site-engine.js?v=gallery-8ec209e46a08" defer></script>
+<script src="rem-ui.js?v=3.0.6-b71fc789e83a" defer></script>
+<script src="booking-pickers.js?v=3.0.6-aedc2f15baf8" defer></script>
 <script src="booking.js?v=3.0" defer></script>
-<script src="glass-motion.js?v=3.0" defer></script>
+<script src="glass-motion.js?v=3.0.6-dcc1efc2a63d" defer></script>
 </body>
 </html>

@@ -1,6 +1,30 @@
 /* Rem-blue petals and ribbon over a finite, travelling wash of light. */
 .entry-veil{position:fixed;inset:0;z-index:2147483647;overflow:hidden;pointer-events:none;user-select:none;opacity:0}
 .entry-wash{position:absolute;inset:0;background:linear-gradient(155deg,#f5fbff,#edf6ff 58%,#f7f7ff)}
+.entry-veil::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 44%,transparent 32%,#6c9ec921 100%);
+}
+.entry-lens{
+  position:absolute;left:50%;top:45.5%;width:min(80vw,66vh,480px);aspect-ratio:1.45;
+  opacity:0;transform:translate(-50%,-50%);
+  --lens-mark:linear-gradient(125deg,#83afd0,#c9deee);
+  background:
+    var(--lens-mark) left top/22px 1px,var(--lens-mark) left top/1px 18px,
+    var(--lens-mark) right top/22px 1px,var(--lens-mark) right top/1px 18px,
+    var(--lens-mark) left bottom/22px 1px,var(--lens-mark) left bottom/1px 18px,
+    var(--lens-mark) right bottom/22px 1px,var(--lens-mark) right bottom/1px 18px;
+  background-repeat:no-repeat;
+}
+.entry-lens::before,.entry-lens::after{
+  content:"";position:absolute;inset:-19% 2%;border-radius:50%;
+  border:1px solid #ffffffa8;box-shadow:inset 0 0 18px #d0e6ff38,0 0 24px #fff6;
+  transform:rotate(-19deg) scaleY(.73);
+}
+.entry-lens::after{
+  inset:-29% -11%;border-color:#a1c6e15c transparent #ffffffb3;
+  box-shadow:none;transform:rotate(-19deg) scaleY(.7);
+}
 .entry-mist{position:absolute;left:50%;top:46%;width:min(90vmax,1100px);height:min(80vmax,980px);border-radius:50%;pointer-events:none}
 .entry-mist-blue{background:radial-gradient(ellipse at 50% 50%,#9bd4fa9c 0%,#badff872 27%,#d8eeff30 49%,transparent 70%)}
 .entry-mist-lilac{background:radial-gradient(ellipse at 50% 50%,#bbc5f486 0%,#d7dbfb68 27%,#e5e6fb20 48%,transparent 70%)}
@@ -14,8 +38,11 @@
 .entry-petal[data-tone=lilac]{border-color:#d4d0edb3;background:linear-gradient(145deg,#fefbff 8%,#e2ddf5 66%,#cdc7e9)}
 .entry-petal[data-tone=white]{border-color:#cfdfebb3;background:linear-gradient(145deg,#fff 8%,#f5faff 66%,#e4eff9)}
 .entry-photo-accent{position:absolute;inset:0;z-index:3;border-radius:inherit;overflow:hidden;pointer-events:none}
-.entry-photo-sheen{position:absolute;inset:-20%;background:linear-gradient(110deg,transparent 28%,#ffffff00 34%,#ffffff3d 49%,#ffffff00 64%,transparent 72%)}
-.entry-photo-frame{position:absolute;inset:9px;border:1px solid #ffffffb3;border-radius:inherit;box-shadow:inset 0 0 0 1px #d5eaf842}
+.entry-photo-sheen{position:absolute;inset:-20%;background:linear-gradient(109deg,transparent 30%,#dcefff34 43%,#ffffff8a 50%,#d3e5ff35 56%,transparent 68%)}
+.entry-photo-frame{
+  position:absolute;inset:9px;border:1px solid #ffffffb3;border-radius:inherit;
+  box-shadow:inset 0 0 20px #d5eaf854,0 0 14px #d2ebff63;
+}
 @media(prefers-reduced-motion:no-preference){
   :is(.work-tab,.cat-tab,.price-tab,.note-tab,.booking-button){transition:transform .16s cubic-bezier(.2,.75,.25,1),color .2s ease,box-shadow .2s ease}
   :is(.work-tab,.cat-tab,.price-tab,.note-tab,.booking-button):active{transform:scale(.975)}

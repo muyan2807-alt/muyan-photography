@@ -80,6 +80,12 @@
 ;
 /* User-driven interactions only: no permanent rendering loop. */
 (()=>{
+ const benefits=document.getElementById('service-benefits');
+ const openBenefits=()=>{benefits.open=true;};
+ document.getElementById('quote-benefits-link').addEventListener('click',openBenefits);
+ const syncBenefits=()=>{if(location.hash==='#service-benefits')openBenefits();};
+ addEventListener('hashchange',syncBenefits);syncBenefits();
+
  const progress=document.getElementById('readingProgress');
  const sections=['works','price','notes','contact'].map(id=>document.getElementById(id));
  const navLinks=[...document.querySelectorAll('#navLinks a')];let pending=0,current='';
@@ -87,7 +93,7 @@
   pending=0;const end=Math.max(1,document.documentElement.scrollHeight-innerHeight);
   const amount=Math.max(0,Math.min(1,scrollY/end));let active='';
   sections.forEach(section=>{if(section.getBoundingClientRect().top<Math.min(220,innerHeight*.28))active=section.id;});
-  if(Date.now()>=quickNavLockUntil)setActiveQuickJump(active||'top');
+  if(document.documentElement.classList.contains('interactive-ready')&&Date.now()>=quickNavLockUntil)setActiveQuickJump(active||'top');
   progress.style.transform='scaleX('+amount+')';
   if(active!==current){current=active;navLinks.forEach(link=>{const selected=link.hash==='#'+active;link.classList.toggle('current',selected);if(selected)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});}
  }
@@ -98,7 +104,7 @@
 /* 手机端的次要联系方式按需展开，桌面仍完整显示。 */
 (()=>{
  const mobile=matchMedia('(max-width:720px)'),folds=[...document.querySelectorAll('.contact-fold')];
- function sync(){folds.forEach(fold=>fold.open=!mobile.matches);if(mobile.matches)setMenuOpen(false)}
+ function sync(){folds.forEach(fold=>fold.open=!mobile.matches);if(mobile.matches&&document.documentElement.classList.contains('interactive-ready'))setMenuOpen(false)}
  folds.forEach(fold=>fold.addEventListener('toggle',()=>{
    if(fold.open)fold.querySelectorAll('img').forEach(image=>image.loading='eager');
  }));
