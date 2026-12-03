@@ -2,11 +2,11 @@
 <html lang="zh-CN">
 <head>
 <style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f1f7fa"><meta name="robots" content="noindex,nofollow"><meta name="muyan-site-version" content="3.0.6">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f1f7fa"><meta name="robots" content="noindex,nofollow"><meta name="muyan-site-version" content="3.0.7">
   <title>查询与修改预约 · 慕言的 COS 摄影</title>
   <link rel="icon" href="images/rem-brand-avatar.webp" type="image/webp">
-  <link rel="stylesheet" href="booking-app.css?v=3.0.6-611d64ea1469"><link rel="stylesheet" href="booking-customer.css?v=3.0.6-4bcc3150e1dd"><link rel="stylesheet" href="booking-details.css?v=3.0"><link rel="stylesheet" href="booking-plan.css?v=3.0">
-  <script src="booking-config.js?v=3.0" defer></script><script src="booking-details.js?v=3.0.3" defer></script><script src="booking-slot-availability.js?v=3.0.2" defer></script><script src="booking-edit.js?v=3.0.2" defer></script><script src="booking-plan.js?v=3.0.4" defer></script><script src="booking-daily-plans.js?v=3.0.6-efc142baaf73" defer></script><script src="booking-manage.js?v=3.0.4" defer></script><script src="booking-pickers.js?v=3.0.6-aedc2f15baf8" defer></script>
+  <link rel="stylesheet" href="booking-app.css?v=3.0.7-611d64ea1469"><link rel="stylesheet" href="booking-customer.css?v=3.0.7-4bcc3150e1dd"><link rel="stylesheet" href="booking-details.css?v=3.0.7-f2435ca17d9f"><link rel="stylesheet" href="booking-plan.css?v=3.0">
+  <script src="booking-config.js?v=3.0" defer></script><script src="booking-details.js?v=3.0.3" defer></script><script src="booking-slot-availability.js?v=3.0.2" defer></script><script src="booking-edit.js?v=3.0.7-0910e5622dde" defer></script><script src="booking-plan.js?v=3.0.4" defer></script><script src="booking-daily-plans.js?v=3.0.7-efc142baaf73" defer></script><script src="booking-manage.js?v=3.0.7-92a0d570c587" defer></script><script src="booking-pickers.js?v=3.0.7-aedc2f15baf8" defer></script>
 </head>
 <body>
 <header class="header wrap"><a class="brand" href="./#top"><span class="brand-mark"><img src="images/rem-brand-avatar.webp" width="512" height="512" alt="慕言头像"></span><span>慕言的 COS 摄影<span class="brand-small">COS PHOTOGRAPHY</span></span></a><a class="home-link" href="./#top">↖ 返回官网</a></header>
@@ -20,6 +20,7 @@
       <label>验证码 <span class="required">*</span><input id="lookupVerificationCode" class="manage-code" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required autocomplete="off" placeholder="四位数字验证码"><small class="field-help">填写提交预约后保存的四位验证码。</small></label>
       <button type="submit" class="primary" id="lookupSubmit" disabled>验证并查询预约 ↗</button>
     </form><p id="lookupMessage" class="manage-status" role="status" aria-live="polite"></p>
+    <button id="lookupReconnect" class="secondary" type="button" hidden>重新连接</button>
     <p id="resultGroupsSummary" class="manage-status" hidden></p>
     <div id="lookupResults" class="manage-results" aria-live="polite"></div>
     <p class="manage-notice">修改可在查到原预约后申请。</p><a href="./?assist=contact#contact" class="booking-manage-link">找不到验证码？联系慕言 ↗</a>
@@ -35,6 +36,14 @@
     <p class="manage-notice">验证状态只在当前页面临时有效，离开或过期后需重新验证。系统不会把验证码存入本机草稿。</p>
   </section>
 </main>
+<dialog id="discardEdits" aria-labelledby="discardTitle" aria-describedby="discardIntro">
+  <h2 id="discardTitle">还有未提交的修改</h2>
+  <p id="discardIntro" class="dialog-intro">继续编辑可以保留刚才填写的内容。</p>
+  <form method="dialog" class="manage-actions">
+    <button class="primary" value="keep" autofocus>继续编辑</button>
+    <button id="discardAction" class="secondary" value="discard">放弃修改</button>
+  </form>
+</dialog>
 <footer class="wrap footer"><span>慕言的 COS 摄影</span><a href="./#contact" class="home-link">联系慕言 ↗</a></footer>
 </body>
 </html>

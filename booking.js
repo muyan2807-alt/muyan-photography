@@ -22,9 +22,31 @@
     if(section==='notes')return document.querySelector('.note-tab.active')?.dataset.note==='cz'?'event':lastService==='effects'?'effects':'portrait';
     return lastService;
   }
+  const snowFees=document.getElementById('snow-fees');
+  if(incomingService==='snow'&&location.hash==='#notes'){
+    const target=new URL(location.href);
+    target.searchParams.set('notes','snow');
+    target.hash=snowFees.id;
+    history.replaceState(history.state,'',target);
+  }
+  function openSnowFeesFromLink(){
+    if(location.hash!=='#snow-fees')return;
+    snowFees.open=true;
+    snowFees.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  openSnowFeesFromLink();
+  window.addEventListener('hashchange',openSnowFeesFromLink);
   if(incomingService){
     const section=location.hash.slice(1);
-    if(section==='works')document.querySelector('.work-tab[data-w="'+({portrait:'zhengpian',snow:'zhengpian',event:'changzhao',effects:'texiao'}[incomingService])+'"]').click();
+    if(section==='works'){
+      const gallery=({portrait:'zhengpian',snow:'zhengpian',event:'changzhao',effects:'texiao'}[incomingService]);
+      document.querySelector('.work-tab[data-w="'+gallery+'"]').click();
+      if(incomingService==='event'){
+        const style=contextParams.get('style');
+        const category=style==='bright'?'亮灰':style==='dark'?'暗调':null;
+        if(category)document.querySelector('#tabs-changzhao [data-cat="'+category+'"]').click();
+      }
+    }
     if(section==='price')document.querySelector('.price-tab[data-p="'+({portrait:'zp',snow:'zp',event:'cz',effects:'tx'}[incomingService])+'"]').click();
     if(section==='notes'){
       const requested=contextParams.get('notes');

@@ -5,7 +5,7 @@
   const partyNames={single:'单人',double:'双人',multiple:'多人'};
   const editableKeys=['character','party_type','people','package_id','shoot_style','venue_type','location','notes','preferred_date','event_id','event_slot_id','work_ip','effect_description'];
   const node=(tag,cls='',text='')=>{const result=document.createElement(tag);if(cls)result.className=cls;if(text)result.textContent=text;return result;};
-  function create({root,booking,api,today,pastVisit,onChange}){
+  function create({root,booking,api,today,pastVisit,onChange,onDayAdded}){
     let alive=true,sequence=0,catalog={},sessions=[],loadError='',loaded=false;
     const entries=[],schedules=new Map();
     const event=booking.service==='event',effects=booking.service==='effects';
@@ -243,7 +243,7 @@
     }
     add.addEventListener('click',()=>{
       if(add.disabled)return;
-      const entry=insert({character:'',party_type:'single',preferred_date:'',notes:''},true);signal();entry.card.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+      const entry=insert({character:'',party_type:'single',preferred_date:'',notes:''},true);onDayAdded?.(entry.card);signal();entry.card.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
       (window.MuyanPickers?.buttonFor(entry.controls.event_id||entry.controls.preferred_date)||entry.controls.character).focus({preventScroll:true});
     });
     (booking.visits||[]).forEach(visit=>insert(visit));

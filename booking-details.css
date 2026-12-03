@@ -35,3 +35,15 @@
 body:has(#sitePicker[data-mode="options"][open]):not(:has(dialog[open]:not(#sitePicker))){overflow-y:auto}
 
 .addon-choice .addon-snapshot-note{display:block;margin:4px 0 0;font-weight:400;line-height:1.6}
+
+.manage-day-fold > summary { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:42px; color:#3e6982; cursor:pointer; list-style:none; }
+.manage-day-fold > summary::-webkit-details-marker { display:none; }
+.manage-day-fold > summary h3 { margin:0; }
+.manage-day-fold > summary::after { content:'展开 ▾'; flex:none; font-size:12px; color:#537991; }
+.manage-day-fold[open] > summary::after { content:'收起 ▴'; }
+.manage-day-fold[open] > summary { margin-bottom:12px; }
+.manage-day-fold .change-day-heading { justify-content:flex-end; margin-bottom:10px; }
+#discardEdits { max-width:390px; }
+#discardEdits h2 { margin:0 0 8px; font-size:22px; }
+#discardEdits .manage-actions { margin-top:18px; }
+#discardEdits .manage-actions button { min-height:44px; margin:0; }

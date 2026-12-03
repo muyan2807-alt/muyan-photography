@@ -7,6 +7,8 @@
   const serviceButtons={portrait:$('choosePortrait'),event:$('chooseEvent'),snow:$('chooseSnow'),effects:$('chooseEffects')};
   const registrationButtons={new:$('registrationNew'),friend:$('registrationFriend')};
   const registrationFlows={portrait:'new',event:'new',snow:'new',effects:'new'};
+  const contactAccounts={qq:'',wechat:''};
+  let activeContactType='qq';
   const parties={portrait:'single',snow:'single',event:'single'},drafts={portrait:'',snow:'',event:'',effects:''};
   let mode='portrait',catalog=null,schedule=null,selectedSlot=null,tableLoading=false,tableGeneration=0;
   let ready=false,sending=false,completed=false,receipt=null,channel='qq',qqAccount='main',signature='',requestId='',initializing=false;
@@ -147,11 +149,11 @@
   function panel(id,visible){$(id).hidden=!visible;$(id).querySelectorAll('input,select,textarea,button').forEach(control=>control.disabled=!visible);}
   function renderParty(kind){$(kind+'Party').querySelectorAll('[data-party]').forEach(button=>{const active=button.dataset.party===parties[kind];button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});}
   function updateNotesLink(kind){
-    const note=kind==='event'?'cz':kind==='portrait'&&parties.portrait==='multiple'?'group':kind==='effects'?'general':'zp';
+    const note=kind==='snow'?'snow':kind==='event'?'cz':kind==='portrait'&&parties.portrait==='multiple'?'group':kind==='effects'?'general':'zp';
     const url=new URL('./',location.href);
     url.searchParams.set('service',kind);
     url.searchParams.set('notes',note);
-    url.hash='notes';
+    url.hash=kind==='snow'?'snow-fees':'notes';
     document.querySelector('.notes-link').href=url.pathname+url.search+url.hash;
   }
   function positionServiceIdentity(kind){
@@ -186,9 +188,20 @@
     edited();renderForm();step(0);
   }
   Object.entries(serviceButtons).forEach(([kind,button])=>button.addEventListener('click',()=>selectService(kind)));
-  ['portrait','snow','event'].forEach(kind=>$(kind+'Party').querySelectorAll('[data-party]').forEach(button=>button.addEventListener('click',()=>{if(sending)return;parties[kind]=button.dataset.party;if(kind==='event')renderPackages(false);edited();renderForm();step(1);})));
+  ['portrait','snow','event'].forEach(kind=>$(kind+'Party').querySelectorAll('[data-party]').forEach(button=>button.addEventListener('click',()=>{if(sending||parties[kind]===button.dataset.party)return;parties[kind]=button.dataset.party;if(kind==='event')renderPackages(false);edited();renderForm();step(1);})));
   function contactType(){const qq=$('contactType').value==='qq';$('contactLabel').textContent=qq?'QQ 号码':'微信号';$('contact').inputMode=qq?'numeric':'text';$('contact').placeholder=qq?'方便与你联系的 QQ 号':'方便与你联系的微信号';if(qq){$('contact').pattern='[1-9][0-9]{4,14}';$('contact').title='请填写 5 至 15 位有效 QQ 号码';}else{$('contact').removeAttribute('pattern');$('contact').removeAttribute('title');}}
-  $('contactType').addEventListener('change',contactType);
+  function switchContactType(){
+    const next=$('contactType').value;
+    if(next!==activeContactType){
+      contactAccounts[activeContactType]=$('contact').value;
+      activeContactType=next;
+      $('contact').value=contactAccounts[next]||'';
+      clearFieldError($('contact'));
+    }
+    contactType();
+  }
+  $('contactType').addEventListener('input',switchContactType);
+  $('contactType').addEventListener('change',switchContactType);
   document.querySelectorAll('#bookingForm input,#bookingForm select,#bookingForm textarea').forEach(input=>input.addEventListener('input',()=>{edited();updateSummary();step(1);}));
   function renderSpecial(){
     const kind=service(),root=$('specialInfo');root.replaceChildren();root.hidden=!catalog||!['snow','effects'].includes(kind);if(root.hidden)return;
@@ -231,7 +244,9 @@
     const event=kind==='event';$('summaryEventRow').hidden=!event;$('summaryEvent').textContent=selectedOption?.title||schedule?.title||'等待选择漫展';$('summaryPartnerRow').hidden=!event||parties.event!=='double';$('summaryPackageRow').hidden=!event;$('summaryStyleRow').hidden=!event;
     $('summaryPartner').textContent=[$('partnerNickname').value.trim(),$('partnerCharacter').value.trim()].filter(Boolean).join(' / ')||'等待填写同行信息';
     $('summaryPackage').textContent=$('package').value?$('package').selectedOptions[0].textContent:'等待选择套餐';
-    $('summaryStyle').textContent={bright:'亮灰',dark:'暗调'}[$('eventStyle').value]||'等待选择风格';
+    const style=$('eventStyle').value;
+    $('summaryStyle').textContent={bright:'亮灰',dark:'暗调'}[style]||'等待选择风格';
+    if(event)$('eventStyleExamples').href='./?service=event'+(['bright','dark'].includes(style)?'&style='+style:'')+'#works';
     const selectedAddons=Array.from($('portraitAddons').querySelectorAll('input:checked')).map(input=>catalog?.portrait_addons.find(item=>item.id===input.value)).filter(Boolean);$('summaryAddonsRow').hidden=kind!=='portrait'||!selectedAddons.length;$('summaryAddons').textContent=selectedAddons.map(item=>item.label).join('；');
     if(event&&!schedule&&selectedTemplate()){const days=selectedTemplate().days,day=days[templateDay]||days[0];$('summaryTime').textContent=day.session+' · '+day.date+' · 时段待开放';}
     if(event&&visits.size){
@@ -463,6 +478,11 @@
       return;
     }
     if(!validateSubmission())return;
+    if(draftNeedsChoice(localRecords.read('draft'))){
+      refreshSavedState('本机还有上次的草稿。要提交当前资料，请先选择「重新填写（替换草稿）」。');
+      showSavedReminder(true);
+      return;
+    }
     let body;
     try{body=payload();}catch(error){say(error.message,true);return;}
     const next=JSON.stringify(body),retryingUnconfirmed=pendingSubmission&&next===signature;
@@ -492,8 +512,10 @@
         await reselectEventSlots(conflicts);
         saveDraftNow(true);
       }else if(!posted){
-        say('暂时无法核对时段，填写内容已保留，请重试提交。',true);
+        const message='暂时无法核对时段，本次尚未提交。可以重试，或截图联系慕言。';
+        say(message,true);
         saveDraftNow(true);
+        openContactFallback('slot-check',message,submittedPlan);
       }else{
         const rejected=error.rejected&&(!retryingUnconfirmed||error.code==='duplicate_day');
         pendingSubmission=!rejected;
@@ -636,6 +658,7 @@
     $('contactPlanNext').hidden=!confirmed&&!fallbackPlan;
     $('receiptPlan').setAttribute('aria-label',confirmed?'已提交的这次的小计划':'本次填写的小计划');
     $('retryContactConnection').hidden=state!=='connection'&&state!=='schedule';
+    $('retrySlotCheck').hidden=state!=='slot-check';
     if(!confirmed){
       $('receiptManageLink').hidden=true;
       $('savedReceiptCodeHint').hidden=true;
@@ -675,7 +698,7 @@
   }
   function openContactFallback(state,message='',plan=null){
     $('successTitle').textContent='联系慕言';
-    $('contactIntro').textContent=state==='connection'?'在线预约暂时无法连接，可以通过 QQ 或微信联系慕言。':state==='schedule'?'场照时间表暂时无法读取，可以联系慕言核对档期。':state==='rejected'?message:'本次结果提交可能失败，请先联系慕言核对是否收到，避免重复登记。';
+    $('contactIntro').textContent=state==='connection'?'在线预约暂时无法连接，可以通过 QQ 或微信联系慕言。':state==='schedule'?'场照时间表暂时无法读取，可以联系慕言核对档期。':(state==='rejected'||state==='slot-check')?message:'本次结果提交可能失败，请先联系慕言核对是否收到，避免重复登记。';
     $('contactFooter').textContent=state==='connection'||state==='schedule'?'可以重新连接，或关闭此窗口返回表单。':state==='rejected'?'填写内容仍在表单里，可返回检查，或通过上方联系方式沟通。':'填写内容仍在表单里，可关闭此窗口返回查看。';
     showContactDialog(state,null,plan);
   }
@@ -725,6 +748,11 @@
   $('copyNumber').addEventListener('click',copyContact);$('copyButton').addEventListener('click',copyContact);
   $('contactQQAccount').addEventListener('change',()=>{qqAccount=$('contactQQAccount').value;renderContact();});
   $('contactQQ').addEventListener('click',()=>{channel='qq';renderContact();});$('contactWechat').addEventListener('click',()=>{channel='wechat';renderContact();});
+  $('retrySlotCheck').addEventListener('click',()=>{
+    if(sending||$('contactDialog').dataset.state!=='slot-check')return;
+    $('contactDialog').close();
+    $('bookingForm').requestSubmit();
+  });
   $('closeContact').addEventListener('click',()=>$('contactDialog').close());
   $('contactDialog').addEventListener('close',()=>finishCompletion(false));
 
@@ -810,6 +838,10 @@
   }
 
   const localRecords=window.MuyanBookingStorage||{read:()=>null,write:()=>false,remove:()=>false,available:false};
+  let ownedDraftStamp=null, draftChoiceHintShown=false;
+  function draftNeedsChoice(record){
+    return Boolean(record&&record.savedAt!==ownedDraftStamp);
+  }
   const draftFields=['nickname','character','contactType','contact','portraitDate','portraitTime','portraitRange-start','portraitRange-end','portraitPeople','venueType','location','snowDate','effectsBrief','effectsIP','effectsCharacter','eventStyle','partnerNickname','partnerCharacter'];
   const noteKinds=['portrait','snow','event','effects'];
   function hideSavedReminder(){
@@ -828,9 +860,11 @@
   function refreshSavedState(message=''){
     clearTimeout(savedExpiryTimer);
     const draft=localRecords.read('draft'),last=localRecords.read('receipt'),hasRecords=Boolean(draft||last);
+    const needsChoice=draftNeedsChoice(draft);
+    $('replaceDraft').hidden=!needsChoice;$('replaceDraft').disabled=sending||restoringDraft;
     $('restoreDraft').hidden=!draft;$('viewLastPlan').hidden=!last;$('clearSaved').hidden=!hasRecords;$('openSavedRecords').hidden=!hasRecords;
     $('restoreDraft').disabled=sending||restoringDraft;$('viewLastPlan').disabled=sending;$('clearSaved').disabled=sending||restoringDraft;$('openSavedRecords').disabled=sending||restoringDraft;
-    const copy=message||(!localRecords.available?'当前浏览器无法保存记录，离开前请先截图保存小计划。':draft&&last?'未完成的草稿和上次小计划还在本机。':draft?'有一份未完成的草稿，可以继续填写。':last?'上次小计划仍在本机，可重新查看。':'本机暂时没有草稿或小计划。');
+    const copy=message||(!localRecords.available?'当前浏览器无法保存记录，离开前请先截图保存小计划。':needsChoice?(draft.value.retry?.uncertain?'上次提交尚待核对。请先恢复草稿，联系慕言确认。':'上次草稿还在。可以继续填写，或用这次的内容替换它。'):draft&&last?'未完成的草稿和上次小计划还在本机。':draft?'有一份未完成的草稿，可以继续填写。':last?'上次小计划仍在本机，可重新查看。':'本机暂时没有草稿或小计划。');
     if($('savedState').textContent!==copy)$('savedState').textContent=copy;
     if(booted&&!savedWelcomeChecked){savedWelcomeChecked=true;if(hasRecords)showSavedReminder();}
     if(message&&/无法保存|未能保存|保存不可用/.test(message)&&!savedStorageWarningShown){savedStorageWarningShown=true;showSavedReminder();}
@@ -841,7 +875,7 @@
     stashServiceDay();
     const values={};draftFields.forEach(id=>values[id]=$(id).value);
     const notesByService={...drafts};notesByService[service()]=$('notes').value;
-    return {service:service(),values,parties:{...parties},notesByService,registrationFlows:{...registrationFlows},templateDay,participants:{portrait:peopleEditors.portrait.value(),snow:peopleEditors.snow.value()},locationPlan:locationEditor.value(),servicePlans:{portrait:dayList('portrait'),snow:dayList('snow')},activeServiceDays:{...activeServiceDay},
+    return {service:service(),values,contactAccounts:{...contactAccounts,[activeContactType]:$('contact').value},parties:{...parties},notesByService,registrationFlows:{...registrationFlows},templateDay,participants:{portrait:peopleEditors.portrait.value(),snow:peopleEditors.snow.value()},locationPlan:locationEditor.value(),servicePlans:{portrait:dayList('portrait'),snow:dayList('snow')},activeServiceDays:{...activeServiceDay},
       addonIds:Array.from($('portraitAddons').querySelectorAll('input:checked'),input=>input.value),
       eventVisits:visitList(),event:{optionId:selectedOption?.id||'',sessionId:requestedScheduleId||schedule?.id||'',slotId:selectedSlot?.id||'',packageId:$('package').value},
       retry:{requestId,signature,uncertain:pendingSubmission}};
@@ -852,14 +886,24 @@
   function saveDraftNow(force=false){
     clearTimeout(draftSaveTimer);if(!booted||restoringDraft||completed||(!draftDirty&&!force))return false;
     const data=captureDraft();if(!meaningfulDraft(data))return false;
-    const ok=localRecords.write('draft',data);draftDirty=false;refreshSavedState(ok?'草稿已保存在本机，24小时内可恢复。':'当前浏览器未能保存草稿，请保留页面或先截图。');
+    if(draftNeedsChoice(localRecords.read('draft'))){
+      if(!draftChoiceHintShown){
+        draftChoiceHintShown=true;refreshSavedState();showSavedReminder();
+      }
+      return false;
+    }
+    const ok=localRecords.write('draft',data);
+    if(ok)ownedDraftStamp=localRecords.read('draft')?.savedAt??null;
+    draftDirty=!ok;refreshSavedState(ok?'草稿已保存在本机，24小时内可恢复。':'当前浏览器未能保存草稿，请保留页面或先截图。');
     return ok;
   }
   function queueDraftSave(){
     if(!booted||restoringDraft||sending)return;draftDirty=true;clearTimeout(draftSaveTimer);draftSaveTimer=setTimeout(saveDraftNow,220);
   }
   function saveReceipt(){
-    clearTimeout(draftSaveTimer);draftDirty=false;pendingSubmission=false;localRecords.remove('draft');
+    clearTimeout(draftSaveTimer);draftDirty=false;pendingSubmission=false;
+    if(!draftNeedsChoice(localRecords.read('draft')))localRecords.remove('draft');
+    ownedDraftStamp=null;draftChoiceHintShown=false;
     const value={id:String(receipt.id),service:receipt.service,registrationFlow:receipt.registrationFlow,nickname:receipt.nickname,character:receipt.character,preview:Boolean(receipt.preview),slotHeld:Boolean(receipt.slotHeld),verificationIssued:Boolean(window.MuyanPlanImage.codeOf(receipt)),intent_number:receipt.intent_number||'',plan:receipt.plan};
     const ok=localRecords.write('receipt',value);refreshSavedState(ok?'小计划已保存在本机，24小时内可重新查看。':'小计划已收到，但本机保存不可用，请先截图保存。');
   }
@@ -915,7 +959,7 @@
   async function restoreSavedDraft(){
     if(sending||restoringDraft)return;const record=localRecords.read('draft');if(!record){refreshSavedState('草稿已过期或不存在，请重新填写。');return;}
     const data=record.value;if(!data.values||!data.parties||!data.notesByService){localRecords.remove('draft');refreshSavedState('这份草稿暂时无法恢复，请重新填写。');return;}
-    clearTimeout(draftSaveTimer);restoringDraft=true;refreshSavedState();
+    clearTimeout(draftSaveTimer);restoringDraft=true;ownedDraftStamp=record.savedAt;draftChoiceHintShown=false;refreshSavedState();
     try{
       ['portrait','snow','event'].forEach(kind=>{const allowed=kind==='portrait'?['single','double','multiple']:['single','double'];parties[kind]=allowed.includes(data.parties[kind])?data.parties[kind]:'single';});
       for(const name of Object.keys(registrationFlows)){
@@ -924,6 +968,11 @@
       }
       const kind=['portrait','snow','effects','event'].includes(data.service)?data.service:'portrait';selectService(kind);
       draftFields.forEach(id=>putSavedField(id,data.values[id]));
+      activeContactType=$('contactType').value;
+      for(const type of ['qq','wechat']){
+        const account=data.contactAccounts?.[type];
+        contactAccounts[type]=type===activeContactType?$('contact').value:typeof account==='string'?account.slice(0,100):'';
+      }
       ['portrait','snow'].forEach(name=>peopleEditors[name].setValue(data.participants?.[name]||[]));locationEditor.setValue(data.locationPlan||[]);
       noteKinds.forEach(name=>drafts[name]=typeof data.notesByService[name]==='string'?data.notesByService[name].slice(0,name==='event'?700:1000):'');
       $('notes').value=drafts[kind];$('consent').checked=false;
@@ -944,6 +993,15 @@
   function validSavedReceipt(value){
     return value&&typeof value.id==='string'&&value.id.length<=150&&['portrait','snow','effects','event'].includes(value.service)&&typeof value.nickname==='string'&&value.nickname.length<=40&&value.plan&&Array.isArray(value.plan.fields)&&value.plan.fields.length>0&&value.plan.fields.length<=512&&value.plan.fields.every(field=>field&&typeof field.label==='string'&&field.label.length<=80&&typeof field.value==='string'&&field.value.length<=6000)&&typeof value.plan.foot==='string'&&value.plan.foot.length<=300;
   }
+  $('replaceDraft').addEventListener('click',()=>{
+    if(sending||restoringDraft)return;
+    const old=localRecords.read('draft');
+    if(!draftNeedsChoice(old)){refreshSavedState();return;}
+    ownedDraftStamp=old.savedAt;draftChoiceHintShown=false;
+    if(meaningfulDraft(captureDraft()))saveDraftNow(true);
+    else{localRecords.remove('draft');ownedDraftStamp=null;refreshSavedState('已开始重新填写。');}
+    hideSavedReminder();
+  });
   $('restoreDraft').addEventListener('click',()=>restoreSavedDraft().then(()=>{showSavedReminder();scheduleSavedReminderHide();}).catch(()=>{restoringDraft=false;refreshSavedState('填写信息已恢复，时间表暂时无法核对，请重新连接。');showSavedReminder();}));
   $('viewLastPlan').addEventListener('click',()=>{
     if(sending)return;const record=localRecords.read('receipt');
@@ -952,7 +1010,7 @@
     openContacts(record.value,{saved:true});
   });
   $('clearSaved').addEventListener('click',()=>{
-    if(sending||restoringDraft)return;clearTimeout(draftSaveTimer);draftDirty=false;localRecords.remove('draft');localRecords.remove('receipt');
+    if(sending||restoringDraft)return;clearTimeout(draftSaveTimer);draftDirty=false;ownedDraftStamp=null;draftChoiceHintShown=false;localRecords.remove('draft');localRecords.remove('receipt');
     refreshSavedState('本机保存记录已清除，当前页面的填写内容仍保留。');showSavedReminder();
   });
   $('openSavedRecords').addEventListener('click',()=>{refreshSavedState();showSavedReminder(true);});

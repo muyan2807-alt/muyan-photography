@@ -4,6 +4,7 @@
   let serverOffset=0,historyTimer=0,supported=false,today='',lookupBusy=false,authorized=[],authToken='',expiresAt=0,expiryTimer=0,booking=null,editRequest='',editSignature='',withdrawRequest='',withdrawSignature='',generation=0,editingBusy=false;
   let expandedSupported=false,requestEditor=null,legacyTimeRanges=[],authEpoch=0,editorState='idle';
   let planViews=new WeakMap(),selectedVisitId='',submissionHold=false,editUnconfirmed=false;
+  let initialEditState=null,optionsBusy=false;
   const slotAvailability=window.MuyanSlotAvailability;
   function message(id,text,error=false){$(id).textContent=text;$(id).classList.toggle('error',error);}
   function planCard(root,fields,subtitle,foot,heading='这次的小计划',context={}){
@@ -59,11 +60,57 @@
       const value=await response.json().catch(()=>null);if(!response.ok||!value?.ok){const error=Error(value?.error||'暂时无法完成请求，请稍后重试或联系慕言。');error.status=response.status;Object.assign(error,{code:value?.code,event_id:value?.event_id,event_slot_id:value?.event_slot_id,slot_status:value?.slot_status});error.retryAfter=response.headers.get('Retry-After');if(error.status===401&&bearer&&epoch===authEpoch)logout('验证已失效，请重新填写 CN、联系方式和验证码。');throw error;}return value;
     }catch(error){if(error.name==='AbortError'||error instanceof TypeError)throw Error('连接暂时中断，请保留页面后重试。');throw error;}finally{clearTimeout(timer);}
   }
+  function editState(){
+    const cards=Array.from($('editVisits').querySelectorAll('.manage-edit-day'));
+    return JSON.stringify(cards.map(card=>[
+      card.dataset.id,card.classList.contains('is-removing'),
+      Array.from(card.querySelectorAll('input,select,textarea'),field=>[
+        field.id||field.value,field.type==='checkbox'?field.checked:field.value
+      ])
+    ]));
+  }
+  function unsavedEdits(){
+    return initialEditState!==null&&editorState==='ready'&&editState()!==initialEditState;
+  }
+  function allowDiscard(action){
+    if(!unsavedEdits())return Promise.resolve(true);
+    const dialog=$('discardEdits');
+    if(dialog.open)return Promise.resolve(false);
+    const epoch=authEpoch;
+    $('discardAction').textContent=action;
+    dialog.returnValue='keep';
+    return new Promise(resolve=>{
+      dialog.addEventListener('close',()=>resolve(dialog.returnValue==='discard'&&epoch===authEpoch),{once:true});
+      dialog.showModal();
+    });
+  }
+  function openFieldDay(field){
+    const day=field.closest('.manage-day-fold');
+    if(day)day.open=true;
+  }
+  function foldDayEditors(addedCard){
+    const cards=Array.from($('editVisits').querySelectorAll('.manage-edit-day'));
+    if(cards.length<2)return;
+    const chosen=addedCard||cards.find(card=>card.dataset.id===selectedVisitId)||cards[0];
+    for(const card of cards){
+      if(card.querySelector(':scope > .manage-day-fold'))continue;
+      const heading=card.querySelector('h3');
+      if(!heading)continue;
+      const fold=document.createElement('details'),summary=document.createElement('summary');
+      fold.className='manage-day-fold';
+      summary.append(heading);
+      fold.append(summary,...Array.from(card.childNodes));
+      card.append(fold);
+      fold.open=card===chosen;
+    }
+  }
   function validate(form){
     let first=null;form.querySelectorAll('input,select,textarea').forEach(input=>{const invalid=!input.disabled&&input.willValidate&&(!input.checkValidity()||input.required&&!input.value.trim());input.classList.toggle('field-invalid',invalid);if(invalid){input.setAttribute('aria-invalid','true');first=first||input;}else input.removeAttribute('aria-invalid');});
-    if(first){if(form.id==='editForm')$('editFold').open=true;const target=window.MuyanPickers?.buttonFor(first)||first;target.scrollIntoView({block:'center'});target.focus();return false;}return true;
+    if(first){if(form.id==='editForm'){$('editFold').open=true;openFieldDay(first);}const target=window.MuyanPickers?.buttonFor(first)||first;target.scrollIntoView({block:'center'});target.focus();return false;}return true;
   }
   function resetEditor(){
+    initialEditState=null;
+    if($('discardEdits').open)$('discardEdits').close('keep');
     editorState='idle';requestEditor?.destroy();requestEditor=null;
     legacyTimeRanges.forEach(range=>range.destroy());legacyTimeRanges=[];
     $('editForm').hidden=true;$('editEditorStatus').hidden=true;
@@ -211,7 +258,8 @@
     expiryTimer=setTimeout(()=>logout('验证已过期，请重新填写 CN、联系方式和验证码。'),Math.max(1,Math.min(...authorized.map(item=>item.localExpiresAt))-Date.now()));
   }
   async function activateItem(item,visitId=''){
-    if(editingBusy)return;if(Date.now()>=item.localExpiresAt){logout('验证已过期，请重新查询。');return;}
+    if(editingBusy||!(await allowDiscard('放弃并切换')))return;
+    if(Date.now()>=item.localExpiresAt){logout('验证已过期，请重新查询。');return;}
     selectedVisitId=visitId;authToken=item.access_token;expiresAt=item.localExpiresAt;booking=item.booking;editRequest='';editSignature='';editUnconfirmed=false;
     const current=booking;await renderBooking();if(booking!==current||!authToken)return;
     $('editSection').hidden=false;scheduleExpiry();refreshHistoryState();message('editMessage',historical(booking)?'历史计划已展示，仅供查看。':pendingChange(booking)?'改期申请待慕言确认，以下展示当前计划和本次申请。':'已验证，可在下方核对计划与调整安排。');
@@ -223,6 +271,7 @@
     event.preventDefault();if(lookupBusy||editingBusy)return;
     if(!validate($('lookupForm'))){message('lookupMessage','请填写 CN、有效的联系方式和四位数字验证码。',true);return;}
     if(!supported){message('lookupMessage','自助查询与修改暂未开放，请联系慕言核对原预约。',true);return;}
+    if(!(await allowDiscard('放弃并重新查询'))||lookupBusy||editingBusy)return;
     const body={nickname:$('lookupCN').value.trim(),contact_type:$('lookupContactType').value,contact:$('lookupContact').value.trim(),verification_code:$('lookupVerificationCode').value};
     logout('');const lookupEpoch=authEpoch;lookupBusy=true;$('lookupSubmit').disabled=true;message('lookupMessage','正在验证并查询你的安排…');
     try{
@@ -246,13 +295,13 @@
       if(cancelled(booking)||booking.is_history===true){applyEditAvailability();return;}
       throw Error('当前预约暂无可在线修改的拍摄信息，请联系慕言。');
     }
-    const note=booking.service==='event'?'cz':booking.service==='effects'?'general':booking.service==='portrait'&&entries.some(visit=>visit.party_type==='multiple')?'group':'zp';$('editForm').querySelector('.notes-link').href='./?service='+encodeURIComponent(booking.service)+'&notes='+note+'#notes';
+    const note=booking.service==='event'?'cz':booking.service==='effects'?'general':booking.service==='snow'?'snow':booking.service==='portrait'&&entries.some(visit=>visit.party_type==='multiple')?'group':'zp';$('editForm').querySelector('.notes-link').href='./?service='+encodeURIComponent(booking.service)+'&notes='+note+(note==='snow'?'#snow-fees':'#notes');
     applyEditAvailability();
   }
   async function buildEditor(current){
     const root=$('editVisits'),entries=booking.visits||[];
     if(expandedSupported&&editableBooking(booking)){
-      requestEditor=window.MuyanBookingEdit.create({root,booking,api,today,pastVisit,onChange:()=>{$('editConsent').checked=false;}});
+      requestEditor=window.MuyanBookingEdit.create({root,booking,api,today,pastVisit,onDayAdded:foldDayEditors,onChange:()=>{$('editConsent').checked=false;}});
       const editor=requestEditor;await editor.ready;if(current!==generation||requestEditor!==editor)return;
       return;
     }
@@ -302,6 +351,8 @@
     try{
       await buildEditor(current);
       if(current!==generation)return;
+      foldDayEditors();
+      initialEditState=editState();
       editorState='ready';status.hidden=true;applyEditAvailability();
       root.querySelectorAll('[data-id]').forEach(card=>card.classList.toggle('is-selected-day',Boolean(selectedVisitId&&card.dataset.id===selectedVisitId)));
       window.MuyanPickers?.refresh();
@@ -332,7 +383,7 @@
       }
       window.MuyanPickers?.refresh();
     }
-    if(control){control.classList.add('field-invalid');control.setAttribute('aria-invalid','true');const target=window.MuyanPickers?.buttonFor(control)||control;target.scrollIntoView({block:'center'});target.focus({preventScroll:true});}
+    if(control){openFieldDay(control);control.classList.add('field-invalid');control.setAttribute('aria-invalid','true');const target=window.MuyanPickers?.buttonFor(control)||control;target.scrollIntoView({block:'center'});target.focus({preventScroll:true});}
     message('editMessage',slotAvailability.issueCopy(conflicts[0])+' 当前预约和其他填写内容已保留。',true);
   }
   $('editForm').addEventListener('submit',async event=>{
@@ -356,7 +407,7 @@
       editRequest=body.request_id;editSignature=next;editUnconfirmed=true;posted=true;
       message('editMessage','正在保存调整…');
       const data=await api('/api/public/customer/bookings/'+encodeURIComponent(booking.id)+'/changes',{method:'POST',headers:{Authorization:'Bearer '+authToken},body:JSON.stringify(body)});
-      editUnconfirmed=false;
+      editUnconfirmed=false;initialEditState=null;
       try{
         await refreshSavedPlan(data);if(!authToken||!booking)return;message('editMessage',pendingChange(booking)?'改期申请已提交，等待慕言确认；当前安排保持不变，请核对申请内容。':data.message||'修改已保存，以下为最新计划，请核对。');
         $('verifiedPlan').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
@@ -379,7 +430,17 @@
       finally{editingBusy=false;$('saveChanges').disabled=editorState!=='ready'||!editableBooking(booking);$('withdrawChange').disabled=!booking?.pending_change?.id;$('logoutEdit').disabled=false;}
     }
   });
-  $('refreshPlan').addEventListener('click',async()=>{if(editingBusy||!authToken)return;try{await refreshSavedPlan();message('editMessage','最新计划已加载，请核对。');}catch(error){message('editMessage',error.message,true);}});
+  $('refreshPlan').addEventListener('click',async()=>{
+    if(editingBusy||!authToken||!(await allowDiscard('放弃并刷新'))||editingBusy||!authToken)return;
+    editingBusy=true;
+    $('editForm').inert=true;$('refreshPlan').disabled=true;
+    const epoch=authEpoch;
+    try{
+      await refreshSavedPlan();
+      if(authEpoch===epoch)message('editMessage','最新计划已加载，请核对。');
+    }catch(error){if(authEpoch===epoch)message('editMessage',error.message,true);}
+    finally{editingBusy=false;$('editForm').inert=false;$('refreshPlan').disabled=false;applyEditAvailability();}
+  });
   $('withdrawChange').addEventListener('click',async()=>{
     if(editingBusy||!authToken||!booking?.pending_change?.id)return;
     if(Date.now()>=expiresAt){logout('验证已过期，请重新查询。');return;}
@@ -395,14 +456,38 @@
       else message('editMessage',error.message+' 请核对状态后重试撤回。',true);
     }finally{editingBusy=false;$('withdrawChange').disabled=!booking?.pending_change?.id;$('logoutEdit').disabled=false;$('refreshPlan').disabled=false;applyEditAvailability();}
   });
-  $('logoutEdit').addEventListener('click',()=>{if(!editingBusy)logout();});
+  $('logoutEdit').addEventListener('click',async()=>{if(!editingBusy&&await allowDiscard('放弃并退出'))logout();});
+  window.addEventListener('beforeunload',event=>{
+    if(unsavedEdits()){event.preventDefault();event.returnValue='';}
+  });
   window.addEventListener('pagehide',()=>logout('离开页面后已退出修改，请重新验证。'));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&authToken){if(Date.now()>=expiresAt)logout('验证已过期，请重新验证。');else{refreshHistoryState();if(pendingChange(booking)&&!editingBusy)refreshSavedPlan().catch(()=>{});}}});
-  api('/api/public/options').then(data=>{
-    setServerTime(data.server_now);today=data.today||'';submissionHold=data.event_occupancy==='on_submission';
-    supported=Boolean(data.customer_features?.customer_manage_v1&&data.customer_features?.customer_lookup_code_v1);
-    expandedSupported=data.customer_features?.customer_change_request_v2===true&&data.customer_features?.booking_details_v2===true&&Boolean(window.MuyanBookingEdit&&window.MuyanBookingDetails);
-    $('lookupSubmit').disabled=!supported;$('lookupForm').hidden=!supported;
-    if(!supported){$('lookupSection').querySelector('.manage-intro').textContent='自助查询与修改暂未开放。如需核对角色、档期或改期安排，请先联系慕言确认。';$('lookupSection').querySelector('.manage-notice').hidden=true;message('lookupMessage','已有的预约登记仍可正常使用。');}
-  }).catch(error=>message('lookupMessage',error.message,true));
+  async function connectLookup(){
+    if(optionsBusy)return;
+    const retry=$('lookupReconnect');
+    const focusedRetry=document.activeElement===retry;
+    optionsBusy=true;retry.disabled=true;
+    message('lookupMessage','正在连接预约系统…');
+    try{
+      const data=await api('/api/public/options');
+      setServerTime(data.server_now);today=data.today||'';submissionHold=data.event_occupancy==='on_submission';
+      supported=Boolean(data.customer_features?.customer_manage_v1&&data.customer_features?.customer_lookup_code_v1);
+      expandedSupported=data.customer_features?.customer_change_request_v2===true&&data.customer_features?.booking_details_v2===true&&Boolean(window.MuyanBookingEdit&&window.MuyanBookingDetails);
+      $('lookupSubmit').disabled=!supported;$('lookupForm').hidden=!supported;retry.hidden=true;
+      if(supported){
+        message('lookupMessage','');
+        if(focusedRetry)($('lookupForm').querySelector('input:invalid')||$('lookupSubmit')).focus();
+      }else{
+        $('lookupSection').querySelector('.manage-intro').textContent='自助查询与修改暂未开放。如需核对角色、档期或改期安排，请先联系慕言确认。';
+        $('lookupSection').querySelector('.manage-notice').hidden=true;
+        message('lookupMessage','已有的预约登记仍可正常使用。');
+      }
+    }catch{
+      retry.hidden=false;
+      message('lookupMessage','暂时未连上预约系统，网络恢复后可重新连接。',true);
+    }finally{optionsBusy=false;retry.disabled=false;}
+  }
+  $('lookupReconnect').addEventListener('click',connectLookup);
+  window.addEventListener('online',()=>{if(!$('lookupReconnect').hidden)connectLookup();});
+  connectLookup();
 })();

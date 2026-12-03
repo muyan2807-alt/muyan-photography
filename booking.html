@@ -6,20 +6,20 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f1f7fa">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="muyan-site-version" content="3.0.6">
+  <meta name="muyan-site-version" content="3.0.7">
   <title>这一次，拍什么？ · 慕言的 COS 摄影</title>
   <link rel="icon" href="images/rem-brand-avatar.webp" type="image/webp">
-  <link rel="stylesheet" href="booking-app.css?v=3.0.6-611d64ea1469">
-  <link rel="stylesheet" href="booking-customer.css?v=3.0.6-4bcc3150e1dd">
+  <link rel="stylesheet" href="booking-app.css?v=3.0.7-611d64ea1469">
+  <link rel="stylesheet" href="booking-customer.css?v=3.0.7-4bcc3150e1dd">
   <script src="booking-config.js?v=3.0" defer></script>
   <script src="booking-storage.js?v=3.0" defer></script>
   <script src="booking-plan.js?v=3.0.4" defer></script>
-  <link rel="stylesheet" href="booking-details.css?v=3.0">
+  <link rel="stylesheet" href="booking-details.css?v=3.0.7-f2435ca17d9f">
   <link rel="stylesheet" href="booking-plan.css?v=3.0">
   <script src="booking-details.js?v=3.0.3" defer></script>
   <script src="booking-slot-availability.js?v=3.0.2" defer></script>
-  <script src="booking-app.js?v=3.0.6-6dcd53e0533c" defer></script>
-  <script src="booking-pickers.js?v=3.0.6-aedc2f15baf8" defer></script>
+  <script src="booking-app.js?v=3.0.7-f8122fb66277" defer></script>
+  <script src="booking-pickers.js?v=3.0.7-aedc2f15baf8" defer></script>
 </head>
 <body>
 <header class="header wrap">
@@ -79,7 +79,7 @@
           <p class="field-title" id="eventPartyLabel">拍摄人数 <span class="required">*</span></p><div class="segmented" id="eventParty" role="group" aria-labelledby="eventPartyLabel"><button type="button" data-party="single" class="active" aria-pressed="true">单人</button><button type="button" data-party="double" aria-pressed="false">双人</button></div><div id="eventIdentityRow" class="field-grid service-identity-row"></div>
           <div id="eventPartner" class="partner-panel" hidden><h3>一起出镜的 TA</h3><div class="field-grid"><label>同行单主 CN <span class="required">*</span><input id="partnerNickname" required maxlength="40" placeholder="另一位单主的 CN"></label><label>同行角色 <span class="required">*</span><input id="partnerCharacter" required maxlength="100" placeholder="另一位单主的角色"></label></div></div>
           <div class="field-grid"><label class="wide" id="packageField">本场套餐 <span id="packageRequired" class="required">*</span><select id="package"><option value="">请先选择场次</option></select></label><label class="wide">拍摄风格 <span class="required">*</span><select id="eventStyle" required><option value="" disabled selected>请选择喜欢的风格</option><option value="bright">亮灰</option><option value="dark">暗调</option></select></label></div>
-          <div class="style-links"><a href="./#works" target="_blank" rel="noopener">在官网查看场照作品参考 ↗</a></div>
+          <div class="style-links"><a id="eventStyleExamples" href="./?service=event#works" target="_blank" rel="noopener">查看场照客单例图 ↗</a></div>
           <p id="packageHint" class="field-help">按喜欢的张数和后期方式选择套餐。</p><div id="packagePricing" class="package-pricing" hidden aria-live="polite"></div><div id="selectedTimeHint" class="selected-time">请先在上方时间表选择一个时段。</div><p class="event-group-notice">确认预约后，由慕言拉你进拍摄群；具体拍摄地点与集合安排，以群聊通知为准。</p>
         </div>
         <label id="notesField" class="notes-label"><span id="notesLabel">拍摄想法 / 想补充的事</span><textarea id="notes" rows="4" maxlength="1000" placeholder="想拍的氛围、动作参考、时间限制，或想提前沟通的小细节…"></textarea></label>
@@ -98,7 +98,7 @@
 <aside id="savedBooking" class="saved-toast" aria-label="本机记录提醒" hidden>
   <div class="saved-toast-copy"><p id="savedState" role="status" aria-live="polite"></p><small>仅此浏览器保留24小时，可随时清除。</small></div>
   <button id="closeSavedReminder" class="saved-toast-close" type="button" aria-label="关闭本机记录提醒">×</button>
-  <div class="saved-actions"><button id="restoreDraft" type="button" hidden>恢复草稿 ↗</button><button id="viewLastPlan" type="button" hidden>查看上次小计划 ↗</button><button id="clearSaved" type="button" class="saved-clear" hidden>清除记录</button></div>
+  <div class="saved-actions"><button id="restoreDraft" type="button" hidden>继续上次填写 ↗</button><button id="replaceDraft" type="button" hidden>重新填写（替换草稿）</button><button id="viewLastPlan" type="button" hidden>查看上次小计划 ↗</button><button id="clearSaved" type="button" class="saved-clear" hidden>清除记录</button></div>
 </aside>
 <dialog id="contactDialog" aria-labelledby="successTitle" aria-describedby="contactIntro">
   <div id="contactResultBody">
@@ -109,7 +109,7 @@
   <div class="contact-content"><label id="contactQQAccountField" class="contact-account-label" for="contactQQAccount">选择 QQ 账号<select id="contactQQAccount"><option value="main">QQ 大号 · 2745867337</option><option value="small">QQ 小号（备用） · 2389375218</option></select></label><div class="qr-frame"><img id="contactQR" width="220" height="220" alt="慕言的 QQ 二维码"></div><p id="contactKind" class="contact-kind">QQ 大号</p><button id="copyNumber" class="contact-number" type="button" title="点击复制号码">2745867337<span>点击复制 ↗</span></button><p id="copyStatus" role="status" class="copy-status"></p><button id="copyButton" class="primary copy-button" type="button">复制 QQ 号</button><p id="contactHelp" class="contact-help">复制号码后打开 QQ 搜索，或用 QQ 扫码添加。</p><p id="qqAddHelp" class="contact-callout">QQ 大号若添加不上：点击“查看详情”，向下滑动，等待几秒后再继续添加。<span id="qqBackupHelp">也可切换 QQ 小号。</span></p></div>
   <p id="contactNotification" class="contact-notification" hidden>默认通过 QQ 联系你，消息可能在“过滤通知”里，麻烦留意查看。</p>
   <section id="contactPlanNext" class="plan-next" aria-labelledby="planNextTitle" hidden><h3 id="planNextTitle">截图保存计划图</h3><p id="planSendHint">截图保存下方小计划，添加慕言后私发确认。</p><section id="receiptPlan" class="summary-card receipt-plan" aria-label="已提交的这次的小计划"></section><p id="savedReceiptCodeHint" class="field-help" hidden>本机小计划未保留验证码，请用提交时保存的验证码查询。</p><a id="receiptManageLink" class="booking-manage-link receipt-manage-link" href="booking-manage.html" hidden>查询／修改我的预约 ↗</a></section>
-  <button id="retryContactConnection" type="button" class="secondary" hidden>重新连接预约服务</button>
+  <button id="retryContactConnection" type="button" class="secondary" hidden>重新连接预约服务</button><button id="retrySlotCheck" type="button" class="secondary" hidden>重新核对并提交</button>
   <p id="contactFooter" class="dialog-foot">档期与费用以双方沟通确认为准。</p><a class="result-home-link home-link" data-booking-return href="./#top">进入官网 <span aria-hidden="true">↗</span></a>
   </div>
 </dialog>
