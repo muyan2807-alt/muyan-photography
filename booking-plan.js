@@ -28,7 +28,7 @@
     if(!form){
       const visit=input.visits?.length===1?input.visits[0]:input,solo=visit.party_type==='single'||Number(visit.people)===1;
       fields=fields.filter(field=>!isCodeField(field)&&!(solo&&peopleField(field)));
-      const service=input.service_label||input.serviceLabel||({portrait:'正片拍摄',snow:'雪景拍摄',event:'场照拍摄',effects:'后期 / 特效'})[input.service];
+      const service=input.service_label||input.serviceLabel||({portrait:'正片拍摄',snow:'雪景',event:'场照拍摄',effects:'后期'})[input.service];
       if(service&&!fields.some(field=>/^(?:拍摄类型|服务类型)$/.test(field.label)))fields.unshift({label:'拍摄类型',value:service});
       if(input.nickname&&!fields.some(field=>/^(?:CN\s*\/\s*昵称|CN|昵称)$/i.test(field.label)))fields.push({label:'CN / 昵称',value:input.nickname});
       fields.forEach(field=>{if(locationField(field))field.value=locationCopy(field.value,input.service);});
@@ -55,7 +55,6 @@
     if(visible.length%2)visible[visible.length-1].classList.add('summary-wide');
     root.append(list);
     if(code){const area=element('section','plan-verification'),label=element('span','plan-verification-label','查询／修改验证码'),digits=element('code','plan-verification-code',code),hint=element('small','plan-verification-hint','请截图妥善保存');area.setAttribute('aria-label','查询与修改验证码');area.append(label,digits,hint);root.append(area);}
-    if(form){const days=element('div');days.id='serviceDaysSummary';days.hidden=true;root.append(days);}
     const foot=element('p','summary-foot',options.foot??input.foot??'意向先收好，档期沟通后再确认。');if(form)foot.id='summaryFoot';foot.hidden=!foot.textContent;root.append(foot);
     if(input.preview)root.append(element('p','plan-preview-note','本地预览 · 未登记真实预约'));
   }

@@ -3,7 +3,7 @@
   const $=id=>document.getElementById(id), partyLabels={single:'单人',double:'双人',multiple:'多人'};
   const plainClick=event=>!event.defaultPrevented&&event.button===0&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey;
   let savedNavigationUntil=0;
-  const titles={portrait:'正片拍摄',snow:'雪景拍摄',effects:'后期制作',event:'场照拍摄'};
+  const titles={portrait:'正片拍摄',snow:'雪景',effects:'后期',event:'场照拍摄'};
   const serviceButtons={portrait:$('choosePortrait'),event:$('chooseEvent'),snow:$('chooseSnow'),effects:$('chooseEffects')};
   const registrationButtons={new:$('registrationNew'),friend:$('registrationFriend')};
   const registrationFlows={portrait:'new',event:'new',snow:'new',effects:'new'};
@@ -33,8 +33,8 @@
     {id:'shijiexian-202701',title:'世界线（1.23—25）',days:[{session:'D1',date:'2027-01-23'},{session:'D2',date:'2027-01-24'},{session:'D3',date:'2027-01-25'}]}
   ];
   const selectedTemplate=()=>eventTemplates.find(item=>item.id===selectedOption?.id);
-  const visits=new Map();let customerFeatures={};
-  const serviceDays={portrait:new Map(),snow:new Map()},activeServiceDay={portrait:'',snow:''},validatedServiceDays=new Set(),validatedEventDays=new Set();let serviceDaySequence=0,loadingServiceDay=false;
+  const visits=new Map(),visitKey=(optionId,date)=>(optionId||'')+'|'+date;let customerFeatures={};
+  const serviceDays={portrait:new Map(),snow:new Map()},activeServiceDay={portrait:'',snow:''},validatedEventDays=new Set();let serviceDaySequence=0,loadingServiceDay=false;
   const service=()=>mode==='event'?'event':$('subCategory').value||'portrait';
   const say=(message,error=false)=>{$('formMessage').textContent=message;$('formMessage').classList.toggle('error',error);};
   const multiLocation=()=>Boolean($('portraitAddons').querySelector('input[value="multi_location_role"]:checked'));
@@ -72,45 +72,22 @@
     if(kind==='portrait'&&value.addons.includes('multi_location_role')&&(!value.location_plan.length||value.location_plan.some(location=>!String(location).trim())))return {id:'portraitLocation-'+Math.max(0,value.location_plan.findIndex(location=>!String(location).trim())),message:'请补全本日地点 / 场景顺序。'};
     return null;
   }
-  function renderServiceDays(){
-    const kind=service(),root=$('serviceDaySelections'),visible=Boolean(serviceDays[kind]);$('serviceDayPanel').hidden=!visible;if(!visible)return;
-    const days=dayList(kind),multiple=days.length>1;
-    root.replaceChildren();root.hidden=!multiple;$('serviceDayCount').hidden=!multiple;
-    $('serviceDayCount').textContent='已安排 '+days.length+' 天 · 正在填写第 '+Math.max(1,days.findIndex(day=>day.key===activeServiceDay[kind])+1)+' 天';
-    $('addServiceDay').disabled=$('copyServiceDay').disabled=sending||days.length>=31;
-    if(!multiple)return;
-    days.forEach((day,index)=>{
-      const card=document.createElement('article'),head=document.createElement('div'),title=document.createElement('strong'),copy=document.createElement('p'),actions=document.createElement('div'),edit=document.createElement('button'),remove=document.createElement('button');
-      card.className='event-day-card'+(day.key===activeServiceDay[kind]?' is-current':'');card.dataset.dayKey=day.key;head.className='event-day-head';title.textContent='第 '+(index+1)+' 天 · '+(day.preferred_date||'日期待选择');head.append(title);
-      copy.textContent=(day.character||'角色待填写')+' · '+(partyLabels[day.party_type]||'单人')+(kind==='portrait'?' · '+(day.preferred_time||'时间待选择'):'');
-      const error=serviceDayError(day,kind);if(error){const attempted=validatedServiceDays.has(day.key);if(attempted)card.classList.add('is-unavailable');const note=document.createElement('p');note.className=attempted?'unavailable-note':'field-help';note.textContent=(attempted?'':'待填写 · ')+error.message;copy.append(document.createElement('br'),note);}
-      actions.className='event-day-actions';edit.type=remove.type='button';edit.textContent=day.key===activeServiceDay[kind]?'正在填写':'填写／修改这天';remove.textContent='移除这天';edit.disabled=sending;remove.disabled=sending||days.length<=1;
-      edit.addEventListener('click',()=>{if(sending)return;stashServiceDay();activateServiceDay(kind,day.key);queueDraftSave();$('customerSection').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
-      remove.addEventListener('click',()=>{if(sending||serviceDays[kind].size<=1)return;stashServiceDay();serviceDays[kind].delete(day.key);if(activeServiceDay[kind]===day.key)activateServiceDay(kind,dayList(kind)[Math.min(index,serviceDays[kind].size-1)].key);edited();updateSummary();});
-      actions.append(edit,remove);card.append(head,copy,actions);root.append(card);
-    });
-  }
-  $('addServiceDay').addEventListener('click',()=>{const kind=service();if(sending||!serviceDays[kind]||serviceDays[kind].size>=31)return;stashServiceDay();const day=emptyServiceDay(kind);serviceDays[kind].set(day.key,day);$('moreServiceDays').open=false;activateServiceDay(kind,day.key);edited();updateSummary();say('已保留其他日期的填写内容，请安排这一天。');$('customerSection').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
-  $('copyServiceDay').addEventListener('click',()=>{
-    const kind=service();if(sending||!serviceDays[kind]||serviceDays[kind].size>=31)return;stashServiceDay();const source=serviceDays[kind].get(activeServiceDay[kind]);if(!source)return;
-    const day=emptyServiceDay(kind);day.party_type=source.party_type;day.people=source.people;day.venue_type='';day.participants=Array.from({length:day.people},(_,index)=>({cn:index?source.participants[index]?.cn||'':$('nickname').value.trim(),character:''}));
-    serviceDays[kind].set(day.key,day);$('moreServiceDays').open=false;activateServiceDay(kind,day.key);edited();updateSummary();say('已沿用人数与 CN。日期、角色、时间、地点、附加需求和备注请重新填写。');$('customerSection').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-  });
   function eventCopyState(){
     const source=schedule&&visitList().filter(value=>value.date<schedule.date).at(-1),selected=service()==='event'&&Boolean(schedule&&selectedSlot);
     const dirty=Boolean($('character').value.trim()||$('package').value||$('eventStyle').value||$('partnerNickname').value.trim()||$('partnerCharacter').value.trim()||$('notes').value.trim()||parties.event!=='single');
-    return {source,enabled:selected&&Boolean(source)&&!dirty&&!sending&&!tableLoading,dirty,selected};
+    const copied=Boolean(source&&selected&&!$('character').value.trim()&&!$('package').value&&!$('eventStyle').value&&!$('notes').value.trim()&&parties.event===(source.party_type==='double'?'double':'single')&&$('partnerNickname').value.trim()===(source.partner_nickname||'').trim()&&$('partnerCharacter').value.trim()===(source.partner_character||'').trim());
+    return {source,enabled:selected&&Boolean(source)&&!dirty&&!sending&&!tableLoading,dirty,selected,copied};
   }
   function renderEventCopy(){
-    const {source,enabled,dirty,selected}=eventCopyState();
+    const {source,enabled,dirty,selected,copied}=eventCopyState();
     const visible=selected&&Boolean(source);
     $('copyEventBasics').hidden=!visible;
     $('copyEventBasics').disabled=!enabled;
     $('copyEventBasicsHint').hidden=!visible;
-    $('copyEventBasicsHint').textContent=!visible?'':dirty?'本日已有填写内容，请手动调整。':'可沿用 '+source.session+' 的人数与同行 CN，其余资料按本日填写。';
+    $('copyEventBasicsHint').textContent=!visible?'':dirty?(copied?'已沿用 '+source.session+' 的人数与同行；请继续填写本日的角色、套餐和风格。':'本日已有填写内容，请手动调整。'):'可沿用 '+source.session+' 的人数与同行（CN／角色）；其余资料按本日填写。';
   }
   $('copyEventBasics').addEventListener('click',()=>{
-    const state=eventCopyState();if(!state.enabled)return;parties.event=state.source.party_type==='double'?'double':'single';$('partnerNickname').value=parties.event==='double'?state.source.partner_nickname||'':'';renderPackages(false);edited();renderForm();say('已沿用 '+state.source.session+' 的人数和同行 CN；本日时段未改变，请填写本日的角色、风格和套餐。');
+    const state=eventCopyState();if(!state.enabled)return;parties.event=state.source.party_type==='double'?'double':'single';$('partnerNickname').value=parties.event==='double'?state.source.partner_nickname||'':'';$('partnerCharacter').value=parties.event==='double'?state.source.partner_character||'':'';renderPackages(false);edited();renderForm();say('已沿用 '+state.source.session+' 的人数和同行（CN／角色）；请填写本日的角色、风格和套餐。');
   });
   function syncDetails(){
     const kind=service(),primary={cn:$('nickname').value.trim(),character:$('character').value.trim()};
@@ -145,7 +122,7 @@
     return result.status==='intent_received'&&typeof result.id==='string'&&Boolean(result.id.trim());
   }
   function submitState(){$('submit').disabled=sending;$('submitText').textContent=completed?'意向已收到 · 查看联系方式':service()==='event'&&registrationFlows.event==='friend'?'提交场照排单':'提交'+titles[service()]+'意向';renderEventCopy();queueReadiness();}
-  function edited(){savedNavigationUntil=0;stashVisit();stashServiceDay();renderVisitCards();renderServiceDays();renderEventCopy();queueReadiness();if(selectedSlot?.can_book)clearTimeError();if(completed){completed=false;say('');}submitState();queueDraftSave();}
+  function edited(){savedNavigationUntil=0;stashVisit();stashServiceDay();renderVisitCards();renderEventCopy();queueReadiness();if(selectedSlot?.can_book)clearTimeError();if(completed){completed=false;say('');}submitState();queueDraftSave();}
   function panel(id,visible){$(id).hidden=!visible;$(id).querySelectorAll('input,select,textarea,button').forEach(control=>control.disabled=!visible);}
   function renderParty(kind){$(kind+'Party').querySelectorAll('[data-party]').forEach(button=>{const active=button.dataset.party===parties[kind];button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});}
   function updateNotesLink(kind){
@@ -168,21 +145,20 @@
     $('portraitPeopleField').hidden=!(kind==='portrait'&&parties.portrait==='multiple');$('portraitPeople').disabled=$('portraitPeopleField').hidden;$('portraitPeopleRow').hidden=$('portraitPeopleField').hidden;
     panel('eventPartner',kind==='event'&&parties.event==='double');$('portraitPartyHelp').hidden=!(kind==='portrait'&&parties.portrait==='multiple');
     Object.entries(serviceButtons).forEach(([name,button])=>{const active=name===kind;button.classList.toggle('selected',active);button.setAttribute('aria-pressed',String(active));});
-    $('detailHeading').textContent={portrait:'正片拍摄资料',snow:'雪景拍摄资料',effects:'后期制作需求',event:'场照拍摄资料'}[kind];
+    $('detailHeading').textContent={portrait:'正片拍摄资料',snow:'雪景资料',effects:'后期需求',event:'场照拍摄资料'}[kind];
     const showEventDay=kind==='event'&&Boolean(schedule&&selectedSlot);
     $('detailIntro').hidden=!showEventDay;
     $('detailIntro').textContent=showEventDay?'正在填写 '+schedule.session+' · '+schedule.date:'';
     $('notesLabel').textContent=kind==='effects'?'补充备注（可选）':kind==='event'?'其他拍摄需求':'拍摄想法 / 想补充的事';$('notes').maxLength=kind==='event'?700:1000;$('notes').placeholder=kind==='effects'?'想补充的制作细节、交付要求，或其他希望提前沟通的事…':'想拍的氛围、动作参考、时间限制，或想提前沟通的小细节…';
-    if(kind==='event'&&visits.size&&!selectedSlot){['character','package','eventStyle','partnerNickname','partnerCharacter','notes'].forEach(id=>$(id).disabled=true);}
+    if(kind==='event'&&visitList().length&&!selectedSlot){['character','package','eventStyle','partnerNickname','partnerCharacter','notes'].forEach(id=>$(id).disabled=true);}
     $('currentCharacterLabel').textContent=kind==='event'&&schedule?'角色 · '+schedule.session:'角色';
-    ['portrait','snow','event'].forEach(renderParty);syncDetails();renderSpecial();renderRegistrationFlow();updateSummary();submitState();updateNotesLink(kind);window.MuyanPickers?.refresh();
+    $('character').placeholder=kind==='event'&&schedule?schedule.session+' 想拍的角色':'这次想拍的角色';
+    ['portrait','snow','event'].forEach(renderParty);syncDetails();renderRegistrationFlow();updateSummary();submitState();updateNotesLink(kind);window.MuyanPickers?.refresh();
   }
   function selectService(next){
     if(sending)return;stashVisit();stashServiceDay();clearValidation();const previous=service();drafts[previous]=$('notes').value;
     mode=next==='event'?'event':'portrait';$('subCategory').value=['snow','effects'].includes(next)?next:'';
     $('notes').value=drafts[next]||'';
-    if(previous!==next)$('moreServiceDays').open=false;
-    if(['snow','effects'].includes(next))$('specialServices').open=true;
     if(serviceDays[next])activateServiceDay(next,activeServiceDay[next]||dayList(next)[0]?.key);
     if(next==='event'){if(schedule)activateVisit();else if(previous!==next)$('character').value='';}
     edited();renderForm();step(0);
@@ -203,21 +179,6 @@
   $('contactType').addEventListener('input',switchContactType);
   $('contactType').addEventListener('change',switchContactType);
   document.querySelectorAll('#bookingForm input,#bookingForm select,#bookingForm textarea').forEach(input=>input.addEventListener('input',()=>{edited();updateSummary();step(1);}));
-  function renderSpecial(){
-    const kind=service(),root=$('specialInfo');root.replaceChildren();root.hidden=!catalog||!['snow','effects'].includes(kind);if(root.hidden)return;
-    const title=document.createElement('h3'),copy=document.createElement('p'),price=document.createElement('p');price.className='special-price';
-    if(kind==='snow'){
-      const snow=catalog.snow;
-      title.textContent=snow.description;
-      const notes=[snow.service_note,snow.billing_note]
-        .map(value=>typeof value==='string'?value.trim():'')
-        .filter(Boolean);
-      copy.textContent=notes.map(note=>/[。！？.!?]$/.test(note)?note:note+'。').join('');
-      price.textContent='双人拼单 '+snow.double_per_person+' 元/人 · 单人 '+snow.single_per_person+' 元';
-    }
-    else{title.textContent='把你的想法，变成画面里的另一种可能';copy.textContent='请说明希望的后期效果、所属作品与角色。素材、制作范围和交付安排通过 QQ / 微信沟通，具体费用以需求确认为准。';price.textContent=catalog.effects.options.map(item=>item.label).join(' · ');}
-    root.append(title,copy,price);
-  }
   function renderAddons(){
     const checked=new Set(Array.from($('portraitAddons').querySelectorAll('input:checked'),input=>input.value));$('portraitAddons').replaceChildren();
     const items=catalog.portrait_addons.filter(item=>item.id!=='travel'),priority=items.find(item=>item.id==='portrait_retouch_9');
@@ -229,7 +190,7 @@
   function updateSummary(){
     syncDetails();
     stashVisit();stashServiceDay();
-    const kind=service(),effects=kind==='effects';$('summaryPriceRow').hidden=!['portrait','snow'].includes(kind);$('summaryPrice').textContent=referencePrice();$('summaryTypeLabel').textContent=effects?'服务类型':'拍摄类型';$('summaryType').textContent=effects?'后期 / 特效':(kind==='snow'?'雪景':kind==='event'?'场照':'正片')+' · '+partyLabels[parties[kind]];
+    const kind=service(),effects=kind==='effects';$('summaryPriceRow').hidden=!['portrait','snow'].includes(kind);$('summaryPrice').textContent=referencePrice();$('summaryTypeLabel').textContent=effects?'服务类型':'拍摄类型';$('summaryType').textContent=effects?'后期':(kind==='snow'?'雪景':kind==='event'?'场照':'正片')+' · '+partyLabels[parties[kind]];
     $('summaryNickname').textContent=$('nickname').value.trim()||'等待填写 CN';
     $('summaryRole').textContent=(effects?$('effectsCharacter'):$('character')).value.trim()||'等待填写角色';
     $('summaryWorkRow').hidden=!effects;$('summaryWork').textContent=$('effectsIP').value.trim()||'等待填写作品';$('summaryTimeRow').hidden=effects;$('summaryLocationRow').hidden=effects;
@@ -249,7 +210,7 @@
     if(event)$('eventStyleExamples').href='./?service=event'+(['bright','dark'].includes(style)?'&style='+style:'')+'#works';
     const selectedAddons=Array.from($('portraitAddons').querySelectorAll('input:checked')).map(input=>catalog?.portrait_addons.find(item=>item.id===input.value)).filter(Boolean);$('summaryAddonsRow').hidden=kind!=='portrait'||!selectedAddons.length;$('summaryAddons').textContent=selectedAddons.map(item=>item.label).join('；');
     if(event&&!schedule&&selectedTemplate()){const days=selectedTemplate().days,day=days[templateDay]||days[0];$('summaryTime').textContent=day.session+' · '+day.date+' · 时段待开放';}
-    if(event&&visits.size){
+    if(event&&visitList().length){
       const items=visitList(),format=value=>value.session+' · '+value.date;
       $('summaryType').textContent='场照 · 共 '+items.length+' 天';$('summaryEvent').textContent=[...new Set(items.map(value=>value.title))].join('；');
       $('summaryTime').textContent=items.map(value=>format(value)+' '+(value.event_slot_id?value.start.slice(11,16)+'–'+value.end.slice(11,16):'时段待重选')).join('\n');
@@ -259,23 +220,8 @@
       $('summaryPartnerRow').hidden=!items.some(value=>value.party_type==='double');$('summaryPartner').textContent=items.filter(value=>value.party_type==='double').map(value=>value.session+'：'+value.partner_nickname+' / '+value.partner_character).join('\n');
       const notes=items.filter(value=>value.notes.trim());$('summaryNotesRow').hidden=!notes.length;$('summaryNotes').textContent=notes.map(value=>value.session+'：'+value.notes).join('\n');
     }
-    renderVisitCards();renderServiceDays();renderServiceDaySummary();renderEventCopy();queueReadiness();window.MuyanPickers?.refresh();balanceSummary(document.querySelector('.submission .summary-card dl'));
+    renderVisitCards();renderEventCopy();queueReadiness();window.MuyanPickers?.refresh();balanceSummary(document.querySelector('.submission .summary-card dl'));
 
-  }
-  function serviceDayFields(kind){
-    const days=dayList(kind),fields=[{label:'拍摄类型',value:(kind==='snow'?'雪景':'正片')+' · 共 '+days.length+' 天'},{label:'CN / 昵称',value:$('nickname').value.trim()||'等待填写 CN'}];
-    days.forEach((day,index)=>{
-      const prefix='第 '+(index+1)+' 天 · ',participants=day.participants.map((person,personIndex)=>({cn:personIndex?person.cn:$('nickname').value.trim(),character:personIndex?person.character:day.character}));
-      fields.push({label:prefix+'拍摄安排',value:(day.preferred_date||'日期待选择')+(kind==='portrait'?' · '+(day.preferred_time||'时间待选择'):'')},{label:prefix+'拍摄形式',value:(partyLabels[day.party_type]||'单人')+' · '+day.people+' 人'},{label:prefix+'出镜者 / 角色',value:participants.map((person,personIndex)=>(personIndex+1)+'. '+(person.cn||'CN 待填写')+' / '+(person.character||'角色待填写')).join('\n')});
-      if(kind==='portrait')fields.push({label:prefix+'外景 / 棚拍',value:day.venue_type==='studio'?'棚拍':'外景'},{label:prefix+(day.addons.includes('multi_location_role')?'地点 / 场景顺序':'拍摄地点'),value:day.addons.includes('multi_location_role')?day.location_plan.map((location,placeIndex)=>(placeIndex+1)+'. '+(location||'地点待填写')).join('\n'):window.MuyanPlanImage.locationCopy(day.location)},{label:prefix+'附加需求',value:day.addons.map(id=>catalog?.portrait_addons.find(item=>item.id===id)?.label||id).join('；')||'未选附加需求'});
-      else fields.push({label:prefix+'拍摄地点',value:window.MuyanPlanImage.locationCopy(day.location,kind)});
-      fields.push({label:prefix+'参考总价',value:referencePrice(kind,day)},{label:prefix+'备注',value:day.notes||'暂无补充'});
-    });return fields;
-  }
-  function renderServiceDaySummary(){
-    const kind=service(),multiple=Boolean(serviceDays[kind]&&serviceDays[kind].size>1),root=$('serviceDaysSummary');root.hidden=!multiple;document.querySelector('.submission .summary-card>dl').hidden=multiple;root.replaceChildren();if(!multiple)return;
-    const list=document.createElement('dl');
-    serviceDayFields(kind).forEach(field=>{const row=document.createElement('div'),label=document.createElement('dt'),value=document.createElement('dd');row.className='summary-wide';label.textContent=field.label;value.textContent=field.value;row.append(label,value);list.append(row);});root.append(list);$('summaryFoot').textContent='各日安排独立填写，档期与费用以双方逐日确认为准。';
   }
   function renderRegistrationFlow(){
     const value=registrationFlows[service()];
@@ -355,7 +301,7 @@
     const active=sessions.find(session=>session.id===previous)||sessions[0];
     await loadSchedule(active.id,Boolean(previous&&active.id===previous));
     if(keep&&schedule?.id===previous){
-      const stored=visits.get(schedule.date);
+      const stored=visits.get(visitKey(selectedOption?.id||'',schedule.date));
       selectedSlot=stored?.event_id===schedule.id?retainedSlot(schedule,stored):schedule.slots.find(slot=>slot.id===previousSlot&&slot.can_book)||null;
       if([...$('package').options].some(item=>item.value===previousPackage))$('package').value=previousPackage;
       renderPackagePrice();renderTable();updateSummary();submitState();
@@ -398,7 +344,7 @@
       }
       submissionHold=options.event_occupancy==='on_submission';$('eventHoldNote').textContent=(submissionHold?slotAvailability.holdCopy+' ':'')+'提交排单申请后，请截图保存小计划，联系慕言确认实际排单。';
       customerFeatures=options.customer_features||{};
-      $('eventDayGuide').textContent=customerFeatures.event_batch_v1?'一次可以填写多天。切换日期继续选档期，每天只能选一个时段。':'当前每次可填写一个拍摄日，每天只能选一个时段。';
+      renderEventDayGuide();
       catalog=detailUI.normalizeCatalog(values);$('portraitDate').min=options.today;$('snowDate').min=options.today;renderAddons();renderForm();ready=true;
       $('serviceStatus').hidden=true;
       try{
@@ -438,13 +384,6 @@
       const notes=$('notes').value.trim();if(notes&&!customerFeatures.booking_details_v2)throw Error('补充备注的在线提交暂未开放，请保留填写内容，联系慕言确认。');
       return {...body,sub_category:'effects',work_ip:$('effectsIP').value.trim(),effect_description:$('effectsBrief').value.trim(),...(customerFeatures.booking_details_v2?{notes}:{})};
     }
-    if(serviceDays[kind]?.size>1){
-      if(!customerFeatures.portrait_batch_v1||!customerFeatures.booking_details_v2)throw Error('多日'+(kind==='snow'?'雪景':'正片')+'预约暂未开放在线提交，所有日期已保留，请联系慕言确认。');
-      return {category:'portrait',sub_category:kind==='snow'?'snow':'',nickname:body.nickname,contact_type:body.contact_type,contact:body.contact,consent:body.consent,visits:dayList(kind).map(day=>{
-        const value={preferred_date:day.preferred_date,character:day.character,party_type:day.party_type,people:day.people,participants:day.participants.map((person,index)=>index?{...person}:{cn:body.nickname,character:day.character}),location:day.addons.includes('multi_location_role')?day.location_plan[0]:day.location,addons:day.addons.slice(),location_plan:day.addons.includes('multi_location_role')?day.location_plan.slice():[],notes:day.notes};
-        if(kind==='portrait')Object.assign(value,{preferred_time:day.preferred_time,venue_type:day.venue_type});return value;
-      })};
-    }
     body.notes=$('notes').value.trim();body.party_type=parties[kind];
     if(['portrait','snow'].includes(kind)){
       if((peopleCount(kind)>1||kind==='portrait'&&multiLocation())&&!customerFeatures.booking_details_v2)throw Error('这类详细拍摄安排的在线提交暂未开放，请保留填写内容，联系慕言确认。');
@@ -454,6 +393,7 @@
     if(kind==='portrait'){Object.assign(body,{sub_category:'',preferred_date:$('portraitDate').value,preferred_time:timeEditor.value(),venue_type:$('venueType').value,location:multiLocation()?locationEditor.value()[0]:$('location').value.trim(),needs_pickup:Array.from($('portraitAddons').querySelectorAll('input:checked')).some(input=>catalog?.portrait_addons.find(item=>item.id===input.value)?.requires_pickup),addons:Array.from($('portraitAddons').querySelectorAll('input:checked'),input=>input.value)});if(parties.portrait==='multiple')body.people=Number($('portraitPeople').value);if(multiLocation()&&customerFeatures.booking_details_v2)body.location_plan=locationEditor.value();}
     else{
       stashVisit();const items=visitList();if(!items.length||items.some(visitError))throw Error('请补全每一天的时段、角色、套餐和风格。');
+      const sessionsNow=eventSessions();if(items.some(value=>value.option_id!==selectedOption?.id||!sessionsNow.some(session=>session.id===value.event_id)))throw Error('已选场照日期与当前漫展不一致，请重新选择。');
       if(customerFeatures.event_batch_v1)return {category:'event',nickname:body.nickname,contact_type:body.contact_type,contact:body.contact,consent:body.consent,registration_flow:registrationFlows.event,visits:items.map(value=>({event_id:value.event_id,event_slot_id:value.event_slot_id,character:value.character,party_type:value.party_type,package_id:value.package_id,shoot_style:value.shoot_style,partner_nickname:value.partner_nickname,partner_character:value.partner_character,notes:value.notes,...(customerFeatures.booking_details_v2?{participants:[{cn:body.nickname,character:value.character},...(value.party_type==='double'?[{cn:value.partner_nickname,character:value.partner_character}]:[])]}:{})}))};
       if(items.length>1)throw Error('多日预约服务暂未开放，请联系慕言确认。');
       const value=items[0];Object.assign(body,{event_id:value.event_id,event_slot_id:value.event_slot_id,character:value.character,party_type:value.party_type,package_id:value.package_id,shoot_style:value.shoot_style,partner_nickname:value.partner_nickname,partner_character:value.partner_character,registration_flow:registrationFlows.event,notes:value.notes});
@@ -462,7 +402,7 @@
   }
   function busy(value){
     sending=value;$('formFields').disabled=value;
-    document.querySelectorAll('.service-choices button,.special-choices button,.registration-choice button,#sessionChoices button,#openExhibition').forEach(button=>button.disabled=value);
+    document.querySelectorAll('.service-choices button,.registration-choice button,#sessionChoices button,#openExhibition').forEach(button=>button.disabled=value);
     if(value)$('submit').setAttribute('aria-busy','true');else $('submit').removeAttribute('aria-busy');
     submitState();refreshSavedState();
   }
@@ -489,7 +429,7 @@
     body.request_id=next===signature?requestId:crypto.randomUUID();
     if(new TextEncoder().encode(JSON.stringify(body)).length>16000){say('本次填写内容较多，请精简备注后重试；如需保留全部细节，请联系慕言确认。',true);return;}
     const submitted=service(),submittedPlan=capturePlan();
-    const endpoint=submitted==='event'&&customerFeatures.event_batch_v1?'/api/public/event/booking-batches':serviceDays[submitted]?.size>1?'/api/public/portrait/booking-batches':'/api/public/'+mode+'/bookings';
+    const endpoint=submitted==='event'&&customerFeatures.event_batch_v1?'/api/public/event/booking-batches':'/api/public/'+mode+'/bookings';
     busy(true);
     const deadline=performance.now()+5000;
     let result,posted=false;
@@ -531,7 +471,7 @@
     completed=true;saveReceipt();submitState();if(slotHeld&&schedule)renderTable();say(result.preview?'本地预览填写完成。':slotHeld?'时段已为你保留，预约待慕言确认。':'意向已收到，请截图保存小计划并私发给慕言确认。');
     openContacts(receipt,{celebrate:!result.preview});
   });
-  const visitList=()=>Array.from(visits.values()).sort((a,b)=>a.date.localeCompare(b.date));
+  const visitList=()=>Array.from(visits.values()).filter(value=>Boolean(selectedOption)&&value.option_id===selectedOption.id).sort((a,b)=>a.date.localeCompare(b.date));
   function isUnconfirmedSlot(value){
     if(!pendingSubmission||!value?.event_slot_id)return false;
     try{
@@ -549,7 +489,7 @@
   async function reselectEventSlots(conflicts){
     const blocked=new Map(conflicts.map(issue=>[slotAvailability.slotKey(issue),issue]));
     const affected=[];
-    for(const visit of visits.values()){
+    for(const visit of visitList()){
       const issue=blocked.get(slotAvailability.slotKey(visit));
       if(!issue)continue;
       visit.event_slot_id='';visit.available=false;visit.time_issue=slotAvailability.issueCopy(issue);
@@ -564,11 +504,11 @@
   function stashVisit(){
     if(service()!=='event'||!schedule||!selectedSlot)return;
     const pkg=(schedule.packages||catalog?.event_packages||[]).find(item=>item.id===$('package').value);
-    visits.set(schedule.date,{option_id:selectedOption?.id||'',event_id:schedule.id,event_slot_id:selectedSlot.id,date:schedule.date,session:schedule.session,title:selectedOption?.title||schedule.title,start:selectedSlot.start,end:selectedSlot.end,available:Boolean(selectedSlot.can_book||isUnconfirmedSlot({event_id:schedule.id,event_slot_id:selectedSlot.id})),character:$('character').value.trim(),party_type:parties.event,package_id:$('package').value,package_label:pkg?.label||'',shoot_style:$('eventStyle').value,partner_nickname:$('partnerNickname').value.trim(),partner_character:$('partnerCharacter').value.trim(),notes:$('notes').value.trim()});
+    visits.set(visitKey(selectedOption?.id||'',schedule.date),{option_id:selectedOption?.id||'',event_id:schedule.id,event_slot_id:selectedSlot.id,date:schedule.date,session:schedule.session,title:selectedOption?.title||schedule.title,start:selectedSlot.start,end:selectedSlot.end,available:Boolean(selectedSlot.can_book||isUnconfirmedSlot({event_id:schedule.id,event_slot_id:selectedSlot.id})),character:$('character').value.trim(),party_type:parties.event,package_id:$('package').value,package_label:pkg?.label||'',shoot_style:$('eventStyle').value,partner_nickname:$('partnerNickname').value.trim(),partner_character:$('partnerCharacter').value.trim(),notes:$('notes').value.trim()});
   }
   function activateVisit(){
     if(service()!=='event'||!schedule)return;
-    const saved=visits.get(schedule.date),value=saved?.event_id===schedule.id?saved:null;
+    const saved=visits.get(visitKey(selectedOption?.id||'',schedule.date)),value=saved?.event_id===schedule.id?saved:null;
     selectedSlot=retainedSlot(schedule,value);
     parties.event=value?.party_type||'single';$('character').value=value?.character||'';$('eventStyle').value=value?.shoot_style||'';
     $('partnerNickname').value=value?.partner_nickname||'';$('partnerCharacter').value=value?.partner_character||'';$('notes').value=value?.notes||'';drafts.event=$('notes').value;
@@ -579,11 +519,63 @@
   }
   function visitIssue(value){return !value.available?{id:'timeTable',message:value.time_issue||'原时段已不可选，请重新选择。'}:!value.character?{id:'character',message:'请填写本日角色。'}:!value.package_id?{id:'package',message:'请选择本日套餐。'}:!['bright','dark'].includes(value.shoot_style)?{id:'eventStyle',message:'请选择本日风格。'}:value.party_type==='double'&&!value.partner_nickname?{id:'partnerNickname',message:'请填写本日同行 CN。'}:value.party_type==='double'&&!value.partner_character?{id:'partnerCharacter',message:'请填写本日同行角色。'}:null;}
   function visitError(value){return visitIssue(value)?.message||'';}
+  function eventSessions(){
+    return (selectedOption?.sessions||[]).filter(session=>typeof session.id==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(session.date||'')).map(session=>({id:session.id,session:session.session||'',date:session.date}));
+  }
+  function renderEventDayGuide(){
+    const guide=$('eventDayGuide'),badge=$('eventGuideBadge'),detail=$('eventGuideExample'),toggle=$('eventGuideToggle');if(!guide)return;
+    const items=visitList(),sessions=eventSessions();
+    const setDetail=(text,collapsible)=>{detail.textContent=text;toggle.hidden=!collapsible;if(!collapsible){detail.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.textContent='说明';}};
+    if(!customerFeatures.event_batch_v1){
+      badge.textContent='每次 1 天';badge.hidden=false;
+      guide.textContent='当前每次可填写 1 个拍摄日';
+      setDetail('',false);
+      return;
+    }
+    if(!sessions.length){
+      badge.textContent='可多天一次提交';badge.hidden=!selectedTemplate();
+      guide.textContent=selectedTemplate()?'本场时间表待开放':'请先选择一场漫展';
+      setDetail('',false);
+      return;
+    }
+    const picked=new Set(items.map(value=>value.event_id)),remaining=sessions.filter(session=>!picked.has(session.id));
+    if(sessions.length<=1){
+      badge.textContent='本场共 1 天';badge.hidden=false;
+      guide.textContent=items.length?'已选 1 天：'+(items[0].session||'')+' · '+(items[0].date||''):'本场可排 1 天';
+      setDetail('',false);
+      return;
+    }
+    badge.textContent='可多天一次提交';badge.hidden=false;
+    if(!items.length){
+      guide.textContent='同一场漫展可一次填写 '+sessions.length+' 天';
+      setDetail('先选 '+sessions[0].session+'（'+sessions[0].date+'）的时段，再点 '+sessions.slice(1).map(session=>session.session).join('、')+' 继续选；已选日期会累计，最后一起提交。',true);
+    }else if(remaining.length){
+      guide.textContent='已选 '+items.length+' 天，还能继续选 '+remaining.length+' 天';
+      setDetail('已选 '+items.map(value=>value.session+' · '+value.date).join('、')+'；继续点 '+remaining.map(session=>session.session+' · '+session.date).join('、')+' 选出另一天，多天会一起提交。',true);
+    }else{
+      guide.textContent='已选 '+items.length+' 天，将一起提交';
+      setDetail('已选 '+items.map(value=>value.session+' · '+value.date).join('、')+'；可继续选其他日期，或向下填写联系与拍摄资料一起提交。',true);
+    }
+  }
+  $('eventGuideToggle').addEventListener('click',()=>{const detail=$('eventGuideExample'),toggle=$('eventGuideToggle'),open=detail.hidden;detail.hidden=!open;toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'收起':'说明';});
+  function markSessionChoices(){
+    const picked=new Set(visitList().map(value=>value.event_id));
+    $('sessionChoices').querySelectorAll('button[data-id]').forEach(button=>button.classList.toggle('is-picked',picked.has(button.dataset.id)));
+  }
+  function renderContactHint(){
+    const hint=$('contactSharedHint');if(!hint)return;
+    hint.hidden=!(service()==='event'&&customerFeatures.event_batch_v1&&(eventSessions().length>1||visitList().length>1));
+    hint.textContent='场照多天共用同一份联系方式，填写一次即可。';
+  }
   function renderVisitCards(){
+    markSessionChoices();renderEventDayGuide();renderContactHint();
     const root=$('eventSelections'),items=visitList();root.replaceChildren();
     root.hidden=$('eventSelectionCount').hidden=service()!=='event'||!items.length;
-    $('eventSelectionCount').textContent='已添加 '+items.length+' 天场照';
+    const sessions=eventSessions(),picked=new Set(items.map(value=>value.event_id)),remaining=sessions.filter(session=>!picked.has(session.id));
+    const multi=customerFeatures.event_batch_v1&&sessions.length>1;
+    $('eventSelectionCount').textContent='已添加 '+items.length+' 天场照'+(multi?(remaining.length?' · 还可选 '+remaining.length+' 天':' · 将一起提交'):'');
     $('eventContinue').hidden=service()!=='event'||!items.some(item=>item.available);
+    if(!$('eventContinue').hidden)$('eventContinue').textContent='已选 '+items.length+' 天 · 填写联系与拍摄资料 ↓';
     if(root.hidden)return;
     items.forEach(value=>{
       const card=document.createElement('article'),head=document.createElement('div'),title=document.createElement('strong'),text=document.createElement('p'),actions=document.createElement('div');
@@ -591,13 +583,26 @@
       head.className='event-day-head';title.textContent=value.session+' · '+value.date+' '+(value.event_slot_id?value.start.slice(11,16)+'–'+value.end.slice(11,16):'时段待重选');head.append(title);
       text.textContent=(value.character||'角色待填写')+' · '+(value.package_label||'套餐待选择')+' · '+(value.shoot_style==='bright'?'亮灰':value.shoot_style==='dark'?'暗调':'风格待选择');
       actions.className='event-day-actions';const edit=document.createElement('button'),remove=document.createElement('button');edit.type=remove.type='button';edit.textContent='填写／修改这天';remove.textContent='移除这天';edit.disabled=remove.disabled=sending;
-      edit.addEventListener('click',async()=>{if(sending)return;const option=eventOptions.find(item=>item.id===value.option_id);if(!option){say('原活动暂不可用，请联系慕言。',true);return;}stashVisit();await chooseEventOption(option,true);if(schedule?.id!==value.event_id)await loadSchedule(value.event_id,true);$('customerSection').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
-      remove.addEventListener('click',()=>{if(sending)return;visits.delete(value.date);if(schedule?.date===value.date){selectedSlot=null;renderTable();}renderForm();edited();updateSummary();});
+      edit.addEventListener('click',async()=>{if(sending)return;const option=eventOptions.find(item=>item.id===value.option_id);if(!option){say('原活动暂不可用，请联系慕言。',true);return;}stashVisit();await chooseEventOption(option,true);if(schedule?.id!==value.event_id)await loadSchedule(value.event_id,true);$('detailHeading').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
+      remove.addEventListener('click',async()=>{
+        if(sending||remove.disabled)return;
+        const current=schedule?.id===value.event_id&&schedule.date===value.date;
+        remove.disabled=true;visits.delete(visitKey(value.option_id,value.date));
+        if(current){
+          selectedSlot=null;const next=visitList()[0];
+          if(next){
+            await loadSchedule(next.event_id,false);
+          }else{
+            parties.event='single';$('character').value='';$('eventStyle').value='';$('partnerNickname').value='';$('partnerCharacter').value='';$('notes').value='';$('package').value='';renderPackages(false);renderParty('event');renderTable();
+          }
+        }
+        renderForm();edited();updateSummary();
+      });
       actions.append(edit,remove);card.append(head,text);if(error){const note=document.createElement('p');note.className=attempted?'unavailable-note':'field-help';note.textContent=(attempted?'':'待填写 · ')+error;card.append(note);}card.append(actions);root.append(card);
     });
   }
   async function recheckVisits(){
-    const cache=new Map();await Promise.all(visitList().map(async value=>{
+    const cache=new Map();await Promise.all(Array.from(visits.values()).map(async value=>{
       if(isUnconfirmedSlot(value)){value.available=true;return;}
       if(!value.event_slot_id)return;
       try{if(!cache.has(value.event_id))cache.set(value.event_id,api('/api/public/event-schedules/'+encodeURIComponent(value.event_id)));const data=(await cache.get(value.event_id)).schedule;
@@ -605,15 +610,17 @@
         value.available=Boolean(data.date===value.date&&slot?.can_book);if(slot){value.start=slot.start;value.end=slot.end;}if(value.package_id&&!pkg){value.package_id='';value.package_label='';}else if(pkg)value.package_label=pkg.label;
       }catch{value.available=false;}
     }));
-    if(schedule&&selectedSlot&&!visits.get(schedule.date)?.available)selectedSlot=null;
+    if(schedule&&selectedSlot&&!visits.get(visitKey(selectedOption?.id||'',schedule.date))?.available)selectedSlot=null;
     updateSummary();
   }
-  function restoreVisitRecords(items){
+  function restoreVisitRecords(items,fallbackOptionId=''){
     visits.clear();if(!Array.isArray(items))return;
     for(const value of items.slice(0,31)){
-      if(!value||!/^\d{4}-\d{2}-\d{2}$/.test(value.date)||!isUnconfirmedSlot(value)&&!eventOptions.some(item=>item.id===value.option_id))continue;
+      if(!value||!/^\d{4}-\d{2}-\d{2}$/.test(value.date))continue;
       const clean={};for(const key of ['option_id','event_id','event_slot_id','date','session','title','start','end','character','party_type','package_id','package_label','shoot_style','partner_nickname','partner_character','notes','time_issue'])clean[key]=typeof value[key]==='string'?value[key].slice(0,key==='notes'?700:200):'';
-      if(!['single','double'].includes(clean.party_type))continue;clean.available=isUnconfirmedSlot(clean);visits.set(clean.date,clean);
+      if(!clean.option_id&&fallbackOptionId)clean.option_id=fallbackOptionId;
+      if(!isUnconfirmedSlot(clean)&&!eventOptions.some(item=>item.id===clean.option_id))continue;
+      if(!['single','double'].includes(clean.party_type))continue;clean.available=isUnconfirmedSlot(clean);visits.set(visitKey(clean.option_id,clean.date),clean);
     }
   }
 
@@ -704,8 +711,8 @@
   }
   function currentContact(){
     const channels=contactReceipt?.contacts?.channels||[];
-    if(channel==='qq'&&qqAccount==='small')return {number:'2389375218',copy_value:'2389375218',qr_url:'images/qq-small.png',copy_label:'复制 QQ 小号'};
-    return channels.find(item=>item.id===channel)||(channel==='qq'?{number:'2745867337',copy_value:'2745867337',qr_url:'images/qq.png',copy_label:'复制 QQ 号'}:{number:'mi20180709',copy_value:'mi20180709',qr_url:'images/wechat.png',copy_label:'复制微信号'});
+    if(channel==='qq'&&qqAccount==='small')return {number:'2389375218',copy_value:'2389375218',qr_url:'images/qq-small.webp',copy_label:'复制 QQ 小号'};
+    return channels.find(item=>item.id===channel)||(channel==='qq'?{number:'2745867337',copy_value:'2745867337',qr_url:'images/qq.webp',copy_label:'复制 QQ 号'}:{number:'mi20180709',copy_value:'mi20180709',qr_url:'images/wechat.webp',copy_label:'复制微信号'});
   }
   const contactCode=$('contactQR');
   let contactCodeMotion=null;
@@ -729,7 +736,7 @@
     $('qqBackupHelp').hidden=confirmed;
     $('contactHelp').hidden=confirmed;
     $('contactNotification').hidden=!contactReceipt||friend;
-    const qrUrl=item.qr_url||new URL('images/'+(qq?'qq.png':'wechat.png'),location.href).href;
+    const qrUrl=item.qr_url||new URL('images/'+(qq?'qq.webp':'wechat.webp'),location.href).href;
     if(contactCode.getAttribute('src')!==qrUrl){
       contactCodeMotion?.cancel();
       contactCode.src=qrUrl;
@@ -796,7 +803,7 @@
       if(issue)return {...issue,key:day.key,index};
     }
     if(kind==='event'){
-      if(!visits.size)return {id:'timeTable',message:schedule?'请至少选择一天的可提交时段。':'请先选择漫展与开放场次。'};
+      if(!visitList().length)return {id:'timeTable',message:schedule?'请至少选择一天的可提交时段。':'请先选择漫展与开放场次。'};
       for(const [index,visit] of visitList().entries()){const issue=visitIssue(visit);if(issue)return {...issue,eventVisit:visit,index};}
     }
     const current=Array.from(document.querySelectorAll('#bookingForm input,#bookingForm select,#bookingForm textarea')).find(control=>control.id!=='consent'&&invalidControl(control));
@@ -814,7 +821,6 @@
   async function revealSubmissionIssue(issue){
     if(!issue||issueNavigationBusy)return;issueNavigationBusy=true;
     try{
-      if(issue.key){validatedServiceDays.add(issue.key);renderServiceDays();}
       if(issue.eventVisit){validatedEventDays.add(issue.eventVisit.event_id);renderVisitCards();}
       if(issue.key&&issue.key!==activeServiceDay[service()]){stashServiceDay();activateServiceDay(service(),issue.key);}
       if(issue.eventVisit&&schedule?.id!==issue.eventVisit.event_id){
@@ -877,7 +883,7 @@
     const notesByService={...drafts};notesByService[service()]=$('notes').value;
     return {service:service(),values,contactAccounts:{...contactAccounts,[activeContactType]:$('contact').value},parties:{...parties},notesByService,registrationFlows:{...registrationFlows},templateDay,participants:{portrait:peopleEditors.portrait.value(),snow:peopleEditors.snow.value()},locationPlan:locationEditor.value(),servicePlans:{portrait:dayList('portrait'),snow:dayList('snow')},activeServiceDays:{...activeServiceDay},
       addonIds:Array.from($('portraitAddons').querySelectorAll('input:checked'),input=>input.value),
-      eventVisits:visitList(),event:{optionId:selectedOption?.id||'',sessionId:requestedScheduleId||schedule?.id||'',slotId:selectedSlot?.id||'',packageId:$('package').value},
+      eventVisits:Array.from(visits.values()),event:{optionId:selectedOption?.id||'',sessionId:requestedScheduleId||schedule?.id||'',slotId:selectedSlot?.id||'',packageId:$('package').value},
       retry:{requestId,signature,uncertain:pendingSubmission}};
   }
   function meaningfulDraft(data){
@@ -923,7 +929,9 @@
     }
     for(const kind of ['portrait','snow']){
       serviceDays[kind].clear();activeServiceDay[kind]='';
-      const source=Array.isArray(data.servicePlans[kind])?data.servicePlans[kind].slice(0,31):[];
+      const rawPlan=Array.isArray(data.servicePlans[kind])?data.servicePlans[kind]:[];
+      const activeRaw=rawPlan.find(raw=>raw&&raw.key===data.activeServiceDays?.[kind])||rawPlan[0];
+      const source=activeRaw?[activeRaw]:[];
       for(const raw of source){
         if(!raw||typeof raw!=='object')continue;const day=emptyServiceDay(kind);
         for(const [key,max] of [['preferred_date',10],['preferred_time',100],['time_start',5],['time_end',5],['character',100],['venue_type',20],['location',150],['notes',1000]])day[key]=typeof raw[key]==='string'?raw[key].slice(0,max):day[key];
@@ -938,7 +946,7 @@
   async function reconcileRestoredEvent(){
     const remembered=pendingEventRestore;if(!remembered||!ready)return;
     pendingEventRestore=null;
-    if(remembered.visits){restoreVisitRecords(remembered.visits);await recheckVisits();}
+    if(remembered.visits){restoreVisitRecords(remembered.visits,remembered.optionId);await recheckVisits();}
     const option=eventOptions.find(item=>item.id===remembered.optionId);
     if(!option){selectedSlot=null;renderTable();updateSummary();submitState();return '原活动暂不可选，请重新选择漫展和时段。';}
     await chooseEventOption(option,false);
@@ -950,7 +958,7 @@
     const session=option.sessions?.find(item=>item.id===remembered.sessionId);
     if(!session){selectedSlot=null;renderTable();updateSummary();submitState();return '原场次尚未开放或已变更，请重新选择时段。';}
     if(schedule?.id!==session.id)await loadSchedule(session.id,false);
-    const stored=schedule&&visits.get(schedule.date);
+    const stored=schedule&&visits.get(visitKey(option.id,schedule.date));
     selectedSlot=schedule&&stored?.event_id===schedule.id?retainedSlot(schedule,stored):schedule?.slots.find(slot=>slot.id===remembered.slotId&&slot.can_book)||null;
     if(Array.from($('package').options).some(item=>item.value===remembered.packageId))$('package').value=remembered.packageId;
     renderPackagePrice();renderTable();updateSummary();submitState();
