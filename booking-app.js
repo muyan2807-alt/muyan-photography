@@ -814,8 +814,17 @@
   }
   function currentContact(){
     const channels=contactReceipt?.contacts?.channels||[];
-    if(channel==='qq'&&qqAccount==='small')return {number:'2389375218',copy_value:'2389375218',qr_url:'images/qq-small.webp',copy_label:'复制 QQ 小号'};
-    return channels.find(item=>item.id===channel)||(channel==='qq'?{number:'2745867337',copy_value:'2745867337',qr_url:'images/qq.webp',copy_label:'复制 QQ 号'}:{number:'mi20180709',copy_value:'mi20180709',qr_url:'images/wechat.webp',copy_label:'复制微信号'});
+    const qq=channel==='qq',small=qq&&qqAccount==='small';
+    if(small)return {number:'2389375218',copy_value:'2389375218',qr_url:'images/qq-small.webp',copy_label:'复制 QQ 小号'};
+    const fallback=qq?{number:'2745867337',copy_value:'2745867337',copy_label:'复制 QQ 号'}:{number:'mi20180709',copy_value:'mi20180709',copy_label:'复制微信号'};
+    const receiptChannel=channels.find(item=>item.id===channel)||{};
+    return {
+      number:receiptChannel.number||fallback.number,
+      copy_value:receiptChannel.copy_value||receiptChannel.number||fallback.copy_value,
+      copy_label:receiptChannel.copy_label||fallback.copy_label,
+      // 二维码固定使用本站随版本发布的 WebP；回执里的 qr_url 可能是旧后台返回的已下架 .png，不再用于图片地址。
+      qr_url:qq?'images/qq.webp':'images/wechat.webp'
+    };
   }
   const contactCode=$('contactQR');
   let contactCodeMotion=null;
