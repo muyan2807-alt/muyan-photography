@@ -6,20 +6,20 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f1f7fa">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="muyan-site-version" content="3.0.10">
+  <meta name="muyan-site-version" content="3.0.11">
   <title>这一次，拍什么？ · 慕言的 COS 摄影</title>
   <link rel="icon" href="images/rem-brand-avatar.webp" type="image/webp">
-  <link rel="stylesheet" href="booking-app.css?v=3.0.10-80df23a614f0">
-  <link rel="stylesheet" href="booking-customer.css?v=3.0.10-54f04ba0749c">
+  <link rel="stylesheet" href="booking-app.css?v=3.0.11-decdfb2e3be5">
+  <link rel="stylesheet" href="booking-customer.css?v=3.0.11-f814738a9130">
   <script src="booking-config.js?v=3.0" defer></script>
   <script src="booking-storage.js?v=3.0" defer></script>
-  <script src="booking-plan.js?v=3.0.10-1458a99ceafc" defer></script>
-  <link rel="stylesheet" href="booking-details.css?v=3.0.10-f2435ca17d9f">
+  <script src="booking-plan.js?v=3.0.11-a3303f512fff" defer></script>
+  <link rel="stylesheet" href="booking-details.css?v=3.0.11-f2435ca17d9f">
   <link rel="stylesheet" href="booking-plan.css?v=3.0">
   <script src="booking-details.js?v=3.0.3" defer></script>
   <script src="booking-slot-availability.js?v=3.0.2" defer></script>
-  <script src="booking-app.js?v=3.0.10-373f96446189" defer></script>
-  <script src="booking-pickers.js?v=3.0.10-aedc2f15baf8" defer></script>
+  <script src="booking-app.js?v=3.0.11-28ce1cd1a0ee" defer></script>
+  <script src="booking-pickers.js?v=3.0.11-aedc2f15baf8" defer></script>
 </head>
 <body>
 <header class="header wrap">
@@ -69,7 +69,7 @@
         <div id="portraitDetails">
           <p class="field-title" id="portraitPartyLabel">拍摄形式 <span class="required">*</span></p><div class="segmented" id="portraitParty" role="group" aria-labelledby="portraitPartyLabel"><button type="button" data-party="single" class="active" aria-pressed="true">单人</button><button type="button" data-party="double" aria-pressed="false">双人</button><button type="button" data-party="multiple" aria-pressed="false">多人</button></div><p id="portraitPartyHelp" class="field-help" hidden>3 人及以上一起约拍，请填写人数，合照和小组搭配可以写在下方。</p><div id="portraitPeopleRow" class="field-grid portrait-people-row" hidden><label id="portraitPeopleField" class="wide" hidden>拍摄人数 <span class="required">*</span><select id="portraitPeople" disabled required><option value="3">3 人</option><option value="4">4 人</option><option value="5">5 人</option><option value="6">6 人</option><option value="7">7 人</option><option value="8">8 人</option><option value="9">9 人</option><option value="10">10 人</option><option value="11">11 人</option><option value="12">12 人</option><option value="13">13 人</option><option value="14">14 人</option><option value="15">15 人</option><option value="16">16 人</option><option value="17">17 人</option><option value="18">18 人</option><option value="19">19 人</option><option value="20">20 人</option></select></label></div><div id="portraitIdentityRow" class="field-grid service-identity-row"><label id="portraitVenueField" class="venue-field">外景 / 棚拍 <span class="required">*</span><select id="venueType" required><option value="">请选择外景或棚拍</option><option value="outdoor" selected>外景</option><option value="studio">棚拍</option></select></label></div><div id="portraitParticipants" hidden></div>
           <div class="field-grid"><label class="wide">期望日期 <span class="required">*</span><input id="portraitDate" type="date" required></label><input id="portraitTime" type="hidden"><div class="wide details-range-host" role="group" aria-label="期望拍摄时间区间"><p class="field-title">期望拍摄时间区间 <span class="required">*</span></p><div id="portraitTimeRange"></div><small class="field-help">点选开始与结束时间，实际档期与拍摄时长需沟通确认。</small></div><label id="locationField" class="wide">拍摄地点<input id="location" maxlength="150" placeholder="城市、外景地点或心仪的摄影棚"></label></div>
-          <div id="addonsPanel" class="addons-panel"><h3>其他拍摄需求 <small>可多选</small></h3><p class="field-help">需要接送或想拍特别的场景，可以在这里选择。</p><div id="portraitAddons" class="addon-choices"></div><div id="portraitLocationPlan" hidden></div><p class="field-help">精修为自愿增购；杂费减免、起步价及其他待议费用，以沟通确认为准。</p></div>
+          <div id="addonsPanel" class="addons-panel"><h3>其他拍摄需求 <small>可多选</small></h3><p class="field-help">需要接送或想拍特别的场景，可以在这里选择。</p><div id="portraitAddons" class="addon-choices"></div><p id="pickupUnavailableNote" class="field-help pickup-unavailable-note" hidden>当前预约服务暂不支持在线填写接送地址；可以先提交意向，慕言会再与你确认接送地点。</p><div id="pickupAddressPanel" class="pickup-address-panel" hidden><div class="pickup-address-head"><div><h3>接送地点 <small>已选包接送</small></h3><p class="field-help">请填写接你的地点和送达地点（可与拍摄地点不同），方便慕言提前安排路线。</p></div><label class="pickup-same-choice"><input type="checkbox" id="dropoffSameAsPickup"><span>送同接</span></label></div><div class="field-grid pickup-address-grid"><label>接地点 <span class="required">*</span><input id="pickupLocation" maxlength="150" autocomplete="off" placeholder="接人地点 / 集合点"></label><label>送地点 <span class="required">*</span><input id="dropoffLocation" maxlength="150" autocomplete="off" placeholder="送达地点"></label></div><p id="pickupSameHint" class="field-help pickup-same-hint" hidden>已勾选「送同接」，送地点会随接地点同步；取消勾选后可单独填写。</p></div><div id="portraitLocationPlan" hidden></div><p class="field-help">精修为自愿增购；杂费减免、起步价及其他待议费用，以沟通确认为准。</p></div>
         </div>
         <div id="snowDetails" hidden><p class="field-title" id="snowPartyLabel">拍摄形式 <span class="required">*</span></p><div class="segmented" id="snowParty" role="group" aria-labelledby="snowPartyLabel"><button type="button" data-party="single" class="active" aria-pressed="true">单人</button><button type="button" data-party="double" aria-pressed="false">双人</button></div><div id="snowIdentityRow" class="field-grid service-identity-row"></div><label>期望日期 <span class="required">*</span><input id="snowDate" type="date" required></label><div id="snowParticipants" hidden></div></div>
         <div id="effectsDetails" class="effects-fields" hidden><label>后期效果 <span class="required">*</span><textarea id="effectsBrief" required rows="4" maxlength="1000" placeholder="希望呈现的后期效果、合成想法或参考方向"></textarea></label><div class="field-grid"><label>所属作品 / IP <span class="required">*</span><input id="effectsIP" required maxlength="100" placeholder="角色来自哪部作品"></label><label>角色 <span class="required">*</span><input id="effectsCharacter" required maxlength="100" placeholder="需要制作后期的角色"></label></div></div>

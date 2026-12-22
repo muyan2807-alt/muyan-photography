@@ -11,7 +11,7 @@
   let activeContactType='qq';
   const parties={portrait:'single',snow:'single',event:'single'},drafts={portrait:'',snow:'',event:'',effects:''};
   let mode='portrait',catalog=null,schedule=null,selectedSlot=null,tableLoading=false,tableGeneration=0;
-  let ready=false,sending=false,completed=false,receipt=null,channel='qq',qqAccount='main',signature='',requestId='',initializing=false;
+  let ready=false,sending=false,completed=false,receipt=null,channel='qq',qqAccount='main',signature='',requestId='',initializing=false,pickupApiSupported=true;
   const apiBase=String(window.MUYAN_BOOKING?.apiBase||'').replace(/\/+$/,'');
   const freeNgrok=/\.ngrok-free\.(dev|app)$/.test(new URL(apiBase||location.href).hostname);
   const params=new URLSearchParams(location.search);
@@ -39,15 +39,19 @@
   const service=()=>mode==='event'?'event':$('subCategory').value||'portrait';
   const say=(message,error=false)=>{$('formMessage').textContent=message;$('formMessage').classList.toggle('error',error);};
   const multiLocation=()=>Boolean($('portraitAddons').querySelector('input[value="multi_location_role"]:checked'));
+  const versionAtLeast=(value,minimum)=>{const found=String(value||'').match(/^(\d+)\.(\d+)\.(\d+)/),need=String(minimum).split('.').map(Number);return Boolean(found)&&(Number(found[1])>need[0]||Number(found[1])===need[0]&&(Number(found[2])>need[1]||Number(found[2])===need[1]&&Number(found[3])>=need[2]));};
+  const pickupAddonSelected=ids=>Array.isArray(ids)&&ids.some(id=>(catalog?.portrait_addons||[]).some(item=>item.id===id&&item.requires_pickup));
+  const pickupRequested=()=>service()==='portrait'&&pickupAddonSelected(Array.from($('portraitAddons').querySelectorAll('input:checked'),input=>input.value));
   const peopleCount=kind=>parties[kind]==='double'?2:parties[kind]==='multiple'?Math.max(3,Math.min(20,Number($('portraitPeople').value)||3)):1;
   const dayList=kind=>Array.from(serviceDays[kind]?.values()||[]);
   const dayKey=()=> 'shoot-day-'+(++serviceDaySequence);
-  function emptyServiceDay(kind){return {key:dayKey(),preferred_date:'',preferred_time:'',time_start:'',time_end:'',character:'',party_type:'single',people:1,venue_type:'outdoor',location:'',addons:[],participants:[],location_plan:[],notes:''};}
+  function emptyServiceDay(kind){return {key:dayKey(),preferred_date:'',preferred_time:'',time_start:'',time_end:'',character:'',party_type:'single',people:1,venue_type:'outdoor',location:'',addons:[],participants:[],location_plan:[],pickup_location:'',dropoff_location:'',dropoff_same:false,notes:''};}
   function stashServiceDay(){
     const kind=service();if(loadingServiceDay||!serviceDays[kind])return;
     syncDetails();const key=activeServiceDay[kind]||dayKey();activeServiceDay[kind]=key;
     const previous=serviceDays[kind].get(key),start=kind==='portrait'?$('portraitRange-start').value:'',end=kind==='portrait'?$('portraitRange-end').value:'',legacy=kind==='portrait'&&!start&&!end&&previous?.preferred_time&&!previous.preferred_time.includes('–')?previous.preferred_time:'';
-    serviceDays[kind].set(key,{key,preferred_date:$(kind==='snow'?'snowDate':'portraitDate').value,preferred_time:kind==='portrait'?timeEditor.value()||legacy:'',time_start:start,time_end:end,character:$('character').value.trim(),party_type:parties[kind],people:peopleCount(kind),venue_type:kind==='portrait'?$('venueType').value:'',location:kind==='portrait'?$('location').value.trim():'',addons:kind==='portrait'?Array.from($('portraitAddons').querySelectorAll('input:checked'),input=>input.value):[],participants:peopleEditors[kind].value(),location_plan:kind==='portrait'?locationEditor.value():[],notes:$('notes').value.trim()});
+    const pickupReady=kind==='portrait'&&Boolean(catalog),pickupActive=pickupReady&&pickupRequested();
+    serviceDays[kind].set(key,{key,preferred_date:$(kind==='snow'?'snowDate':'portraitDate').value,preferred_time:kind==='portrait'?timeEditor.value()||legacy:'',time_start:start,time_end:end,character:$('character').value.trim(),party_type:parties[kind],people:peopleCount(kind),venue_type:kind==='portrait'?$('venueType').value:'',location:kind==='portrait'?$('location').value.trim():'',addons:kind==='portrait'?Array.from($('portraitAddons').querySelectorAll('input:checked'),input=>input.value):[],participants:peopleEditors[kind].value(),location_plan:kind==='portrait'?locationEditor.value():[],pickup_location:pickupReady?(pickupActive?$('pickupLocation').value.trim():''):(previous?.pickup_location||''),dropoff_location:pickupReady?(pickupActive?$('dropoffLocation').value.trim():''):(previous?.dropoff_location||''),dropoff_same:pickupReady?(pickupActive&&$('dropoffSameAsPickup').checked):Boolean(previous?.dropoff_same),notes:$('notes').value.trim()});
   }
   function activateServiceDay(kind,key){
     let value=serviceDays[kind].get(key);
@@ -59,7 +63,7 @@
     if(kind==='portrait'){
       $('portraitPeople').value=String(value.party_type==='multiple'?Math.max(3,value.people||3):3);$('venueType').value=typeof value.venue_type==='string'?value.venue_type:'outdoor';$('location').value=value.location||'';
       timeEditor.setValue(value.preferred_time||'',{start:value.time_start,end:value.time_end});$('portraitTime').value=timeEditor.value();
-      locationEditor.setValue(value.location_plan||[]);pendingAddonIds=Array.isArray(value.addons)?value.addons.slice():[];applySavedAddons();
+      locationEditor.setValue(value.location_plan||[]);$('pickupLocation').value=value.pickup_location||'';$('dropoffLocation').value=value.dropoff_location||'';$('dropoffSameAsPickup').checked=Boolean(value.dropoff_same);$('dropoffLocation').readOnly=Boolean(value.dropoff_same);pendingAddonIds=Array.isArray(value.addons)?value.addons.slice():[];applySavedAddons();
     }
     loadingServiceDay=false;clearValidation();renderForm();
   }
@@ -71,6 +75,12 @@
     if(!Array.isArray(value.participants)||value.participants.length!==value.people)return {id:kind+'Person-1-cn',message:'请补全本日每位出镜者的信息。'};
     for(let index=1;index<value.people;index++)for(const key of ['cn','character'])if(!value.participants[index]?.[key]?.trim())return {id:kind+'Person-'+index+'-'+key,message:'请填写本日第 '+(index+1)+' 位出镜者的 '+(key==='cn'?'CN':'角色')+'。'};
     if(kind==='portrait'&&value.addons.includes('multi_location_role')&&(!value.location_plan.length||value.location_plan.some(location=>!String(location).trim())))return {id:'portraitLocation-'+Math.max(0,value.location_plan.findIndex(location=>!String(location).trim())),message:'请补全本日地点 / 场景顺序。'};
+    if(kind==='portrait'&&pickupApiSupported&&pickupAddonSelected(value.addons)){
+      if(!value.pickup_location)return {id:'pickupLocation',message:'请填写接地点。'};
+      if(value.pickup_location.length>150)return {id:'pickupLocation',message:'接地点请控制在 150 字以内。'};
+      if(!value.dropoff_location)return {id:'dropoffLocation',message:'请填写送地点。'};
+      if(value.dropoff_location.length>150)return {id:'dropoffLocation',message:'送地点请控制在 150 字以内。'};
+    }
     return null;
   }
   function eventCopyState(){
@@ -99,6 +109,12 @@
     }
     const planned=kind==='portrait'&&multiLocation();$('portraitLocationPlan').hidden=!planned;locationEditor.setDisabled(!planned);
     $('locationField').hidden=planned;$('location').disabled=kind!=='portrait'||planned;
+    const pickup=kind==='portrait'&&pickupRequested(),pickupEditable=pickup&&pickupApiSupported;
+    $('pickupAddressPanel').hidden=!pickupEditable;$('pickupUnavailableNote').hidden=!(pickup&&!pickupApiSupported);
+    for(const id of ['pickupLocation','dropoffLocation']){const control=$(id);control.disabled=!pickupEditable;control.required=pickupEditable;}
+    $('dropoffSameAsPickup').disabled=!pickupEditable;
+    $('dropoffLocation').readOnly=pickupEditable&&$('dropoffSameAsPickup').checked;
+    $('pickupSameHint').hidden=!pickupEditable||!$('dropoffSameAsPickup').checked;
   }
   function step(index){document.querySelectorAll('.steps li').forEach((item,i)=>{const active=i===index;item.classList.toggle('current',active);if(active)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current');});}
   async function api(path,options={},timeout=5000){
@@ -121,6 +137,11 @@
   }
   function bookingAcknowledged(result){
     return result.status==='intent_received'&&typeof result.id==='string'&&Boolean(result.id.trim());
+  }
+  function errorCopy(error,submitted,body){
+    const message=error?.message||'提交失败，请稍后重试。';
+    if(error?.status===400&&submitted==='portrait'&&(body?.pickup_location||body?.dropoff_location)&&/不适用于当前服务/.test(message))return '当前预约服务暂未支持接送地址登记，请先复制已填的接送地址并联系慕言确认，或稍后重试。';
+    return message;
   }
   function submitState(){$('submit').disabled=sending;$('submitText').textContent=completed?'意向已收到 · 查看联系方式':service()==='event'&&registrationFlows.event==='friend'?'提交场照排单':'提交'+titles[service()]+'意向';renderEventCopy();renderEventNextDays();queueReadiness();}
   function edited(){savedNavigationUntil=0;stashVisit();stashServiceDay();renderVisitCards();renderEventCopy();queueReadiness();if(selectedSlot?.can_book)clearTimeError();if(completed){completed=false;say('');}submitState();queueDraftSave();}
@@ -179,13 +200,29 @@
   }
   $('contactType').addEventListener('input',switchContactType);
   $('contactType').addEventListener('change',switchContactType);
+  function clearPickupAddresses(){
+    ['pickupLocation','dropoffLocation'].forEach(id=>{const control=$(id);if(!control)return;control.value='';clearFieldError(control);});
+    $('dropoffSameAsPickup').checked=false;$('dropoffLocation').readOnly=false;$('pickupSameHint').hidden=true;
+  }
+  function mirrorDropoff(source){
+    if(!$('dropoffSameAsPickup').checked)return;
+    $('dropoffLocation').value=String(source??$('pickupLocation').value).slice(0,150);
+    if($('dropoffLocation').value.trim())clearFieldError($('dropoffLocation'));
+  }
+  $('pickupLocation').addEventListener('input',()=>mirrorDropoff());
+  $('dropoffSameAsPickup').addEventListener('change',()=>{
+    if($('dropoffSameAsPickup').checked)mirrorDropoff();
+    $('dropoffLocation').readOnly=Boolean($('dropoffSameAsPickup').checked);
+    $('pickupSameHint').hidden=!$('dropoffSameAsPickup').checked||$('pickupAddressPanel').hidden;
+    edited();updateSummary();step(1);
+  });
   document.querySelectorAll('#bookingForm input,#bookingForm select,#bookingForm textarea').forEach(input=>input.addEventListener('input',()=>{edited();updateSummary();step(1);}));
   function renderAddons(){
     const checked=new Set(Array.from($('portraitAddons').querySelectorAll('input:checked'),input=>input.value));$('portraitAddons').replaceChildren();
     const items=catalog.portrait_addons.filter(item=>item.id!=='travel'),priority=items.find(item=>item.id==='portrait_retouch_9');
     const last=items.find(item=>item.id==='district_pickup');
     const ordered=[...(priority?[priority]:[]),...items.filter(item=>item!==priority&&item!==last),...(last?[last]:[])];
-    ordered.forEach(item=>{const label=document.createElement('label');label.className='addon-choice'+(item.id==='portrait_retouch_9'?' addon-retouch':'');const input=document.createElement('input');input.type='checkbox';input.value=item.id;input.checked=checked.has(item.id);const text=document.createElement('span');text.textContent=item.label;label.append(input,text);input.addEventListener('change',()=>{edited();updateSummary();});$('portraitAddons').append(label);});applySavedAddons();
+    ordered.forEach(item=>{const label=document.createElement('label');label.className='addon-choice'+(item.id==='portrait_retouch_9'?' addon-retouch':'');const input=document.createElement('input');input.type='checkbox';input.value=item.id;input.checked=checked.has(item.id);const text=document.createElement('span');text.textContent=item.label;label.append(input,text);input.addEventListener('change',()=>{if(!pickupAddonSelected(Array.from($('portraitAddons').querySelectorAll('input:checked'),input=>input.value)))clearPickupAddresses();edited();updateSummary();});$('portraitAddons').append(label);});applySavedAddons();
   }
   function balanceSummary(list){const items=Array.from(list.children).filter(item=>!item.hidden);Array.from(list.children).forEach(item=>item.classList.remove('summary-wide'));if(items.length%2)items[items.length-1]?.classList.add('summary-wide');}
   function updateSummary(){
@@ -210,6 +247,7 @@
     $('summaryStyle').textContent={bright:'亮灰',dark:'暗调'}[style]||'等待选择风格';
     if(event)$('eventStyleExamples').href='./?service=event'+(['bright','dark'].includes(style)?'&style='+style:'')+'#works';
     const selectedAddons=Array.from($('portraitAddons').querySelectorAll('input:checked')).map(input=>catalog?.portrait_addons.find(item=>item.id===input.value)).filter(Boolean);$('summaryAddonsRow').hidden=kind!=='portrait'||!selectedAddons.length;$('summaryAddons').textContent=selectedAddons.map(item=>item.label).join('；');
+    const pickupSummary=kind==='portrait'&&pickupApiSupported&&selectedAddons.some(item=>item.requires_pickup);$('summaryPickupRow').hidden=!pickupSummary;$('summaryDropoffRow').hidden=!pickupSummary;$('summaryPickup').textContent=pickupSummary?($('pickupLocation').value.trim()||'待填写接地点'):'';$('summaryDropoff').textContent=pickupSummary?($('dropoffLocation').value.trim()||'待填写送地点'):'';
     if(event&&!schedule&&selectedTemplate()){const days=selectedTemplate().days,day=days[templateDay]||days[0];$('summaryTime').textContent=day.session+' · '+day.date+' · 时段待开放';}
     if(event&&visitList().length){
       const items=visitList(),format=value=>value.session+' · '+value.date;
@@ -343,6 +381,11 @@
       if(!/^\d{4}-\d{2}-\d{2}$/.test(options.today)||!Array.isArray(values.portrait_addons)||!Array.isArray(values.event_packages)||!values.snow||!Array.isArray(values.effects?.options)){
         throw Error('预约服务暂时无法提供表单资料。');
       }
+      // Fail closed: /api/health blocks cross-origin requests, so pickup addresses require an explicit public
+      // backend_version/app_version >= 1.15.17 or the pickup_locations_v1 capability. A rolled-back 1.15.16
+      // (which exposes neither) keeps the fields hidden and sends no pickup keys instead of triggering a 400.
+      const advertisedVersion=[values.backend_version,values.app_version,options.backend_version,options.app_version].find(value=>typeof value==='string'&&value.trim());
+      pickupApiSupported=versionAtLeast(advertisedVersion||'0','1.15.17')||options.customer_features?.pickup_locations_v1===true;
       submissionHold=options.event_occupancy==='on_submission';$('eventHoldNote').textContent=(submissionHold?slotAvailability.holdCopy+' ':'')+'提交排单申请后，请截图保存小计划，联系慕言确认实际排单。';
       customerFeatures=options.customer_features||{};
       renderEventDayGuide();
@@ -391,7 +434,12 @@
       if(customerFeatures.booking_details_v2)body.participants=peopleEditors[kind].value();
     }
     if(kind==='snow')return {...body,sub_category:'snow',preferred_date:$('snowDate').value};
-    if(kind==='portrait'){Object.assign(body,{sub_category:'',preferred_date:$('portraitDate').value,preferred_time:timeEditor.value(),venue_type:$('venueType').value,location:multiLocation()?locationEditor.value()[0]:$('location').value.trim(),needs_pickup:Array.from($('portraitAddons').querySelectorAll('input:checked')).some(input=>catalog?.portrait_addons.find(item=>item.id===input.value)?.requires_pickup),addons:Array.from($('portraitAddons').querySelectorAll('input:checked'),input=>input.value)});if(parties.portrait==='multiple')body.people=Number($('portraitPeople').value);if(multiLocation()&&customerFeatures.booking_details_v2)body.location_plan=locationEditor.value();}
+    if(kind==='portrait'){
+      const addonInputs=Array.from($('portraitAddons').querySelectorAll('input:checked')),selectedAddons=addonInputs.map(input=>catalog?.portrait_addons.find(item=>item.id===input.value)).filter(Boolean),needsPickup=selectedAddons.some(item=>item.requires_pickup);
+      Object.assign(body,{sub_category:'',preferred_date:$('portraitDate').value,preferred_time:timeEditor.value(),venue_type:$('venueType').value,location:multiLocation()?locationEditor.value()[0]:$('location').value.trim(),needs_pickup:needsPickup,addons:addonInputs.map(input=>input.value)});
+      if(needsPickup&&pickupApiSupported){const pickup=$('pickupLocation').value.trim();body.pickup_location=pickup;body.dropoff_location=$('dropoffSameAsPickup').checked?pickup:$('dropoffLocation').value.trim();}
+      if(parties.portrait==='multiple')body.people=Number($('portraitPeople').value);if(multiLocation()&&customerFeatures.booking_details_v2)body.location_plan=locationEditor.value();
+    }
     else{
       stashVisit();const items=visitList();if(!items.length||items.some(visitError))throw Error('请补全每一天的时段、角色、套餐和风格。');
       const sessionsNow=eventSessions();if(items.some(value=>value.option_id!==selectedOption?.id||!sessionsNow.some(session=>session.id===value.event_id)))throw Error('已选场照日期与当前漫展不一致，请重新选择。');
@@ -465,10 +513,11 @@
         openContactFallback('slot-check',message,submittedPlan);
       }else{
         const rejected=error.rejected&&(!retryingUnconfirmed||error.code==='duplicate_day');
+        const message=errorCopy(error,submitted,body);
         pendingSubmission=!rejected;if(rejected)retryCount=0;
-        say(rejected?error.message:'提交结果暂未确认，请联系慕言核对。',true);
+        say(rejected?message:'提交结果暂未确认，请联系慕言核对。',true);
         saveDraftNow(true);
-        openContactFallback(rejected?'rejected':'unconfirmed',error.message,submittedPlan);
+        openContactFallback(rejected?'rejected':'unconfirmed',message,submittedPlan);
       }
       return;
     }finally{busy(false);renderForm();if(service()==='event'&&schedule)renderTable();}
@@ -799,10 +848,11 @@
         pendingSubmission=false;retryCount=0;await reselectEventSlots(conflicts);saveDraftNow(true);
       }else{
         const rejected=error.rejected&&error.code==='duplicate_day';
+        const message=errorCopy(error,submitted,body);
         pendingSubmission=!rejected;if(rejected)retryCount=0;
-        say(rejected?error.message:'提交结果暂未确认，请联系慕言核对。',true);
+        say(rejected?message:'提交结果暂未确认，请联系慕言核对。',true);
         saveDraftNow(true);
-        openContactFallback(rejected?'rejected':'unconfirmed',error.message,submittedPlan);
+        openContactFallback(rejected?'rejected':'unconfirmed',message,submittedPlan);
       }
       return false;
     }finally{busy(false);renderForm();if(service()==='event'&&schedule)renderTable();}
@@ -966,7 +1016,7 @@
   function draftNeedsChoice(record){
     return Boolean(record&&record.savedAt!==ownedDraftStamp);
   }
-  const draftFields=['nickname','character','contactType','contact','portraitDate','portraitTime','portraitRange-start','portraitRange-end','portraitPeople','venueType','location','snowDate','effectsBrief','effectsIP','effectsCharacter','eventStyle','partnerNickname','partnerCharacter'];
+  const draftFields=['nickname','character','contactType','contact','portraitDate','portraitTime','portraitRange-start','portraitRange-end','portraitPeople','venueType','location','pickupLocation','dropoffLocation','snowDate','effectsBrief','effectsIP','effectsCharacter','eventStyle','partnerNickname','partnerCharacter'];
   const noteKinds=['portrait','snow','event','effects'];
   function hideSavedReminder(){
     clearTimeout(savedToastTimer);savedToastTimer=0;savedToastPointer=false;$('savedBooking').hidden=true;$('openSavedRecords').setAttribute('aria-expanded','false');
@@ -1010,7 +1060,7 @@
       retry:{requestId,signature,uncertain:pendingSubmission,retries:retryCount}};
   }
   function meaningfulDraft(data){
-    return data.eventVisits?.length||['nickname','contact','character','portraitDate','snowDate','effectsBrief','effectsIP','effectsCharacter','partnerNickname','partnerCharacter','location'].some(id=>String(data.values[id]||'').trim())||Object.values(data.notesByService).some(value=>String(value).trim())||data.addonIds.length||data.event.slotId||Object.values(data.parties).some(party=>party!=='single')||Object.values(data.servicePlans||{}).some(items=>items.length>1||items.some(day=>day.character||day.preferred_date||day.time_start||day.time_end));
+    return data.eventVisits?.length||['nickname','contact','character','portraitDate','snowDate','effectsBrief','effectsIP','effectsCharacter','partnerNickname','partnerCharacter','location','pickupLocation','dropoffLocation'].some(id=>String(data.values[id]||'').trim())||Object.values(data.notesByService).some(value=>String(value).trim())||data.addonIds.length||data.event.slotId||Object.values(data.parties).some(party=>party!=='single')||Object.values(data.servicePlans||{}).some(items=>items.length>1||items.some(day=>day.character||day.preferred_date||day.time_start||day.time_end||day.pickup_location||day.dropoff_location));
   }
   function saveDraftNow(force=false){
     clearTimeout(draftSaveTimer);if(!booted||restoringDraft||completed||(!draftDirty&&!force))return false;
@@ -1057,8 +1107,9 @@
       const source=activeRaw?[activeRaw]:[];
       for(const raw of source){
         if(!raw||typeof raw!=='object')continue;const day=emptyServiceDay(kind);
-        for(const [key,max] of [['preferred_date',10],['preferred_time',100],['time_start',5],['time_end',5],['character',100],['venue_type',20],['location',150],['notes',1000]])day[key]=typeof raw[key]==='string'?raw[key].slice(0,max):day[key];
+        for(const [key,max] of [['preferred_date',10],['preferred_time',100],['time_start',5],['time_end',5],['character',100],['venue_type',20],['location',150],['pickup_location',150],['dropoff_location',150],['notes',1000]])day[key]=typeof raw[key]==='string'?raw[key].slice(0,max):day[key];
         day.party_type=(kind==='portrait'?['single','double','multiple']:['single','double']).includes(raw.party_type)?raw.party_type:'single';day.people=day.party_type==='double'?2:day.party_type==='multiple'?Math.max(3,Math.min(20,Math.trunc(Number(raw.people)||3))):1;
+        day.dropoff_same=raw.dropoff_same===true;
         day.addons=Array.isArray(raw.addons)?raw.addons.filter(id=>typeof id==='string').slice(0,20):[];day.location_plan=Array.isArray(raw.location_plan)?raw.location_plan.slice(0,10).map(value=>String(value||'').slice(0,150)):[];day.participants=Array.isArray(raw.participants)?raw.participants.slice(0,20).map(person=>({cn:String(person?.cn||'').slice(0,40),character:String(person?.character||'').slice(0,100)})):[];
         serviceDays[kind].set(day.key,day);if(raw.key===data.activeServiceDays?.[kind])activeServiceDay[kind]=day.key;
       }

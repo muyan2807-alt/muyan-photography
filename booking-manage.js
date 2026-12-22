@@ -23,6 +23,13 @@
     if(!event&&!effects&&!(booking._dailyProjection&&booking._sourceVisitCount>1)&&Number.isFinite(booking.reference_total)&&!fields.some(field=>/参考(?:总价|费用)|原报价/.test(field.label))){
       fields.splice(1,0,{label:'参考总价',value:booking.reference_total+' 元'+(snow&&items[0]?.party_type==='double'?'／两人':'')});
     }
+    if(booking.service==='portrait'&&!fields.some(field=>/接地点|送地点/.test(String(field?.label||'')))){
+      const pickupVisits=items.filter(visit=>visit?.needs_pickup===true);
+      if(pickupVisits.length){
+        const multi=items.length>1,joinPickup=key=>pickupVisits.map(visit=>{const value=String(visit[key]??'').trim()||'待定';return multi?((visit.session||visit.date||'本次拍摄')+'\n'+value):value;}).join('\n\n');
+        fields.push({label:'接地点',value:joinPickup('pickup_location'),wide:multi},{label:'送地点',value:joinPickup('dropoff_location'),wide:multi});
+      }
+    }
     if(items.some(visit=>visit.party_type!=='single'&&Number(visit.people)!==1&&Array.isArray(visit.participants)&&visit.participants.length>1)&&!fields.some(field=>/出镜者|参与者|参与单主|人员名单|CN.*角色/.test(field.label))){
       fields.push({label:'每位出镜者 CN / 角色',value:items.map(visit=>(visit.session||visit.date||'本次拍摄')+'\n'+(visit.participants||[]).map((person,index)=>(index+1)+'. '+person.cn+' / '+person.character).join('\n')).join('\n\n')});
     }
@@ -199,6 +206,8 @@
       ['风格',visit=>({bright:'亮灰',dark:'暗调'})[visit.shoot_style]||visit.shoot_style],
       ['场地',visit=>({studio:'棚拍',outdoor:'外景'})[visit.venue_type]||visit.venue_type],
       ['地点',visit=>visit.location],
+      ['接地点',visit=>visit.pickup_location],
+      ['送地点',visit=>visit.dropoff_location],
       ['地点顺序',visit=>joins(visit.location_plan)],
       ['附加服务',visit=>Array.isArray(visit.addons)?joins(visit.addon_details?.map(item=>item.label||item.id)||visit.addons):''],
       ['同行信息',companions],

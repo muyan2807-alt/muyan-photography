@@ -86,6 +86,27 @@
       entry.locationsHost.hidden=!selected;entry.locations.setDisabled(!selected||entry.removed||entry.history);
       if(entry.labels.location){entry.labels.location.hidden=selected;entry.controls.location.disabled=selected||entry.removed||entry.history;}
     }
+    function pickupActive(entry){
+      if(booking.service!=='portrait')return false;
+      const chosen=Array.isArray(entry.value.addons)?entry.value.addons:[];
+      const known=catalog.portrait_addons||[];
+      if(chosen.some(id=>known.some(item=>item.id===id&&item.requires_pickup)))return true;
+      const originalAddons=Array.isArray(entry.original.addons)?entry.original.addons:[];
+      return entry.original.needs_pickup===true&&JSON.stringify(chosen)===JSON.stringify(originalAddons);
+    }
+    function updatePickup(entry,clearWhenInactive=false){
+      if(!entry.pickupHost)return;
+      const active=pickupActive(entry);
+      if(!active&&clearWhenInactive){
+        for(const key of ['pickup_location','dropoff_location']){
+          const control=entry.controls[key];if(control)control.value='';entry.value[key]='';
+        }
+      }
+      entry.pickupHost.hidden=entry.removed||!active;
+      for(const key of ['pickup_location','dropoff_location']){
+        const control=entry.controls[key];if(control)control.disabled=entry.removed||entry.history||!active;
+      }
+    }
     function renderAddons(entry){
       if(booking.service!=='portrait'||!entry.addonsHost)return;
       entry.addonsHost.replaceChildren();
@@ -99,9 +120,9 @@
         const differs=saved&&(saved.amount!==item.amount||saved.pricing!==item.pricing),copy=node('span','',differs?(saved.label||item.label.replace(/\s*[+＋]\s*\d+(?:\.\d+)?(?:\s*元)?\s*$/,'')+(Number.isFinite(saved.amount)?' +'+saved.amount:'')):item.label);
         if(differs)copy.append(node('small','field-help addon-snapshot-note','保留原约定；当前新选 '+(Number.isFinite(item.amount)?item.amount+' 元':'按沟通报价')));
         label.append(input,copy);entry.addonsHost.append(label);
-        input.addEventListener('change',()=>{const chosen=new Set(entry.value.addons||[]);input.checked?chosen.add(item.id):chosen.delete(item.id);entry.value.addons=[...chosen];if(item.id==='multi_location_role')entry.locationChoiceChanged=true;addonState(entry);signal();});
+        input.addEventListener('change',()=>{const chosen=new Set(entry.value.addons||[]);input.checked?chosen.add(item.id):chosen.delete(item.id);entry.value.addons=[...chosen];if(item.id==='multi_location_role')entry.locationChoiceChanged=true;addonState(entry);updatePickup(entry,true);signal();});
       });
-      addonState(entry);
+      addonState(entry);updatePickup(entry,false);
     }
     function packages(entry){
       const select=entry.controls.package_id,current=entry.value.package_id;
@@ -173,6 +194,8 @@
       const original={...visit,preferred_date:visit.date||visit.preferred_date||'',party_type:visit.party_type||'single'};
       if(effects){original.work_ip=visit.work_ip??booking.work_ip??booking.plan?.fields?.find(field=>/所属作品|作品.*IP/.test(field.label))?.value??'';original.effect_description=visit.effect_description??booking.effect_description??booking.plan?.fields?.find(field=>/效果|制作需求/.test(field.label))?.value??'';}
       const entry={key:String(++sequence),original,value:{...original,addons:[...(original.addons||[])]},isNew,removed:false,roleLocked:visit.can_edit_role===false,controls:{},labels:{},generation:0,error:''};
+      entry.value.pickup_location=typeof original.pickup_location==='string'?original.pickup_location.slice(0,150):'';
+      entry.value.dropoff_location=typeof original.dropoff_location==='string'?original.dropoff_location.slice(0,150):'';
       entry.originalMembers=membersFor(original);entry.originalLocationPlan=Array.isArray(original.location_plan)?[...original.location_plan]:[];
       entry.legacyLocations=!isNew&&(original.addons||[]).includes('multi_location_role')&&!entry.originalLocationPlan.length;entry.locationsTouched=false;
       entry.primaryCN=entry.originalMembers[0]?.cn||booking.nickname||'';
@@ -214,9 +237,14 @@
       if(booking.service==='portrait'){
         const addons=node('section','request-addons');addons.append(node('h4','','其他拍摄需求'));
         entry.addonsHost=node('div','addon-choices');addons.append(entry.addonsHost);content.append(addons);
+        const pickup=node('section','request-pickup');pickup.hidden=true;
+        const pickupHead=node('div','request-pickup-head');pickupHead.append(node('h4','','接送地点'),node('small','','仅选包接送时填写'));
+        const pickupGrid=node('div','field-grid');pickupGrid.append(field(entry,'pickup_location','接地点','text',{max:150,placeholder:'接人地点 / 集合点'}),field(entry,'dropoff_location','送地点','text',{max:150,placeholder:'送达地点'}));
+        pickup.append(pickupHead,pickupGrid,node('p','field-help','已选包接送时填写，方便慕言提前安排路线。旧预约未填写的可留空，待双方沟通确认；取消接送附加项后两项会清空。'));
+        entry.pickupHost=pickup;content.append(pickup);
         entry.locationsHost=node('div','request-location-plan');content.append(entry.locationsHost);
         entry.locations=window.MuyanBookingDetails.locations(entry.locationsHost,{idPrefix:'request-'+entry.key+'-location',items:entry.originalLocationPlan.length?entry.originalLocationPlan:entry.legacyLocations?[entry.value.location||'']:[],required:!entry.legacyLocations,onChange:()=>{entry.locationsTouched=true;entry.locationsHost.querySelectorAll('input').forEach(input=>input.required=true);signal();}});
-        renderAddons(entry);
+        renderAddons(entry);updatePickup(entry);
       }
       }else{
         content.append(field(entry,'work_ip','所属作品 / IP','text',{required:true,max:100}),field(entry,'character','角色','text',{required:true,max:100}),field(entry,'effect_description','效果需求','textarea',{required:true,max:1000,placeholder:'希望呈现的特效、合成或后期效果'}));
@@ -230,7 +258,7 @@
           entry.removed=!entry.removed;entry.content.hidden=entry.removed;entry.controlsBeforeRemove=entry.controlsBeforeRemove||[];
           if(entry.removed){entry.controlsBeforeRemove=Array.from(entry.content.querySelectorAll('input,select,textarea,button'),control=>[control,control.disabled]);entry.controlsBeforeRemove.forEach(([control])=>control.disabled=true);}
           else{entry.controlsBeforeRemove.forEach(([control,disabled])=>control.disabled=disabled);entry.controlsBeforeRemove=[];if(event)schedule(entry);}
-          entry.members?.setDisabled(entry.removed||entry.roleLocked);entry.timeRange?.setDisabled(entry.removed||visit.can_edit_time===false);if(entry.locations)addonState(entry);
+          entry.members?.setDisabled(entry.removed||entry.roleLocked);entry.timeRange?.setDisabled(entry.removed||visit.can_edit_time===false);if(entry.locations)addonState(entry);updatePickup(entry);
           card.classList.toggle('is-removing',entry.removed);remove.textContent=entry.removed?'恢复保留':effects?'申请取消本次制作':'申请移除此日';updateHeading(entry);
         }
         signal();
@@ -295,6 +323,17 @@
           const locations=entry.value.addons.includes('multi_location_role')?entry.legacyLocations&&!entry.locationsTouched?entry.originalLocationPlan:entry.locations.value():entry.locationChoiceChanged?[]:entry.originalLocationPlan;
           if(entry.isNew||JSON.stringify(locations)!==JSON.stringify(entry.originalLocationPlan))patch.location_plan=locations;
           if(entry.locationChoiceChanged&&!entry.value.addons.includes('multi_location_role'))patch.location=String(entry.value.location||'').trim();
+        }
+        if(entry.pickupHost){
+          const active=pickupActive(entry),pickup=String(entry.controls.pickup_location?.value??'').trim(),dropoff=String(entry.controls.dropoff_location?.value??'').trim();
+          if(pickup.length>150||dropoff.length>150)throw Error('接地点和送地点请控制在 150 字以内。');
+          const oldPickup=String(entry.original.pickup_location??'').trim(),oldDropoff=String(entry.original.dropoff_location??'').trim();
+          if(active){
+            if(entry.isNew||pickup!==oldPickup)patch.pickup_location=pickup;
+            if(entry.isNew||dropoff!==oldDropoff)patch.dropoff_location=dropoff;
+          }else if(!entry.isNew&&(entry.original.needs_pickup===true||oldPickup||oldDropoff)){
+            patch.pickup_location='';patch.dropoff_location='';
+          }
         }
         if(entry.isNew||Object.keys(patch).length>1)visits.push(patch);
       }

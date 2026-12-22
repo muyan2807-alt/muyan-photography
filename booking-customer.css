@@ -180,3 +180,13 @@
   from{opacity:.46;translate:0 7px}
   to{opacity:1;translate:0 0}
 }
+
+/* 2026-12-22 3.0.11：客户修改预约—正片接送地点 */
+.request-pickup{padding:16px 17px 13px;border:1px solid #cfe3ef;border-radius:13px;background:linear-gradient(125deg,#f8fcffeb,#e9f4fdc2);box-shadow:inset 0 1px 0 #fff}
+.request-pickup[hidden]{display:none}
+.request-pickup-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 9px;margin-bottom:10px}
+.request-pickup-head h4{margin:0;font-size:14px;font-weight:650;color:#2f5973}
+.request-pickup-head small{font-size:11px;color:#7a99ad}
+.request-pickup .field-grid{gap:13px 14px}
+.request-pickup .field-help{margin:8px 0 0;line-height:1.8}
+@media(max-width:600px){.request-pickup{padding:14px 12px 12px}.request-pickup .field-grid{grid-template-columns:1fr}}

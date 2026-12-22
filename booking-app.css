@@ -349,3 +349,24 @@ input[type=checkbox].field-invalid{outline:2px solid #bd6c68;outline-offset:2px;
 
 /* 2026-12-15 3.0.9：待核对草稿的一键重新提交按钮强调 */
 .saved-actions #restoreAndResubmit{background:#eaf5fd;border-color:#9fc2d9;color:#2f6482;font-weight:600}
+
+/* 2026-12-22 3.0.11：正片接送地点（接地点 / 送地点） */
+.pickup-address-panel{margin:14px 0 4px;padding:16px 17px 14px;border:1px solid #c9e0ee;border-radius:14px;background:linear-gradient(125deg,#f8fcffeb,#e8f4fdc7);box-shadow:inset 0 1px 0 #fff,0 8px 22px #6f9bb80d}
+.pickup-address-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:11px}
+.pickup-address-head>div{min-width:0}
+.pickup-address-panel h3{margin:0;font-size:14px;font-weight:650;color:#2f5973;line-height:1.6}
+.pickup-address-panel h3 small{margin-left:7px;color:#7a99ad;font-size:11px;font-weight:500}
+.pickup-address-head .field-help{margin:4px 0 0;line-height:1.75}
+#bookingForm .pickup-address-panel .pickup-same-choice{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:36px;padding:6px 10px;border:1px solid #c7ddeb;border-radius:999px;background:#ffffffcf;color:#3f6e8a;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
+.pickup-same-choice input{width:15px;height:15px;margin:0;accent-color:#4b8aac}
+.pickup-same-choice:has(input:checked){border-color:#8db8d2;background:#e1f1fb;color:#2e6280}
+.pickup-address-grid{gap:13px 14px!important;margin-top:2px}
+.pickup-address-panel input[readonly]{color:#3f6a84;background:linear-gradient(120deg,#eef7fd,#e5f2fb);cursor:default}
+.pickup-same-hint{margin:9px 0 0;color:#4d7b97;line-height:1.75}
+.pickup-unavailable-note{margin:12px 0 0;padding:10px 12px;border:1px solid #d8e4e9;border-radius:10px;background:#f4f9fb;line-height:1.8}
+@media(max-width:700px){
+  .pickup-address-panel{padding:14px 13px 13px}
+  .pickup-address-head{flex-wrap:wrap;gap:9px}
+  #bookingForm .pickup-address-panel .pickup-same-choice{min-height:40px}
+  .pickup-address-grid{grid-template-columns:1fr}
+}
