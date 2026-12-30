@@ -86,7 +86,7 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
 <link rel="stylesheet" href="entry-motion.css?v=3.0.11-d964227d85ad" fetchpriority="high">
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1a8183bf36274076bf25a117293b9989"}'></script><!-- End Cloudflare Web Analytics -->
 <title>慕言的 COS 摄影 | 正片·场照·特效</title>
-<meta name="muyan-site-version" content="3.0.11">
+<meta name="muyan-site-version" content="3.0.12">
 <meta name="muyan-design-revision" content="20261118-local-marketing-3.0">
 <meta name="description" content="慕言的 COS 摄影，坐标重庆。浏览正片、场照与特效作品，了解拍摄价格、拍摄须知，通过 QQ 或微信沟通约拍。">
 <link rel="canonical" href="https://muyancos.cn/">
@@ -111,6 +111,118 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
 <link rel="stylesheet" href="mobile-refinements.css?v=3.0.11-bad04ac3010c">
 <link rel="stylesheet" href="glass-motion.css?v=3.0.11-8edcdd1123ff">
 <link rel="stylesheet" href="marketing-pricing.css?v=3.0.11-64405f10d843">
+<style id="lottery-entry-style">
+/* 3.0.12 元旦抽奖入口：导航（价格后、须知前）+ 价格后须知前入口区 + 先看客单与价格再解锁引导 */
+.nav-links a.nav-lottery-link{color:#97452f;background:linear-gradient(135deg,#fff8ec,#ffe8cd);border:1px solid #f0d2a8;font-weight:650;padding:9px 12px}
+.nav-links a.nav-lottery-link::before{content:'✦';font-size:.78em;color:#c68b45;margin-right:4px;vertical-align:.08em}
+.nav-links a.nav-lottery-link:hover,.nav-links a.nav-lottery-link:focus-visible{background:linear-gradient(135deg,#fff2dc,#ffdab4);color:#81351f}
+@media(min-width:721px) and (max-width:1000px){.nav-inner{gap:10px}.nav-links{gap:2px}.nav-links a{padding:9px 9px;font-size:.76rem}.nav-links a.nav-lottery-link{padding:9px 9px;font-size:.76rem}}
+#lottery-entry{position:relative;overflow:hidden;padding:38px 34px 34px;border-radius:26px;border:1px solid rgba(255,255,255,.98);background:radial-gradient(520px 260px at 88% -10%,rgba(240,194,123,.36),transparent 70%),radial-gradient(420px 240px at 0% 110%,rgba(165,211,236,.4),transparent 70%),linear-gradient(125deg,rgba(255,252,246,.96),rgba(240,248,254,.94) 58%,rgba(255,243,228,.9));box-shadow:inset 0 2px 1px rgba(255,255,255,.95),0 0 0 1px rgba(214,190,156,.38),0 16px 36px rgba(118,150,174,.12)}
+#lottery-entry::before{content:'';position:absolute;right:-60px;top:-70px;width:260px;height:260px;border-radius:50%;border:1px dashed rgba(198,139,69,.3);pointer-events:none}
+#lottery-entry::after{content:'';position:absolute;right:22px;top:-30px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(240,194,123,.28),transparent 68%);pointer-events:none}
+.lottery-entry-inner{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:26px 34px;align-items:center}
+.lottery-kicker{margin:0 0 10px;display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:#fff5e6;border:1px solid #efd4ad;color:#97612e;font-size:11.5px;font-weight:700;letter-spacing:.14em;line-height:1.7}
+#lottery-entry h2{margin:0;font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;font-size:clamp(1.7rem,2.8vw,2.2rem);font-weight:700;line-height:1.36;letter-spacing:.03em;color:#2f5169}
+#lottery-entry h2 em{font-style:normal;color:#a6472f;white-space:nowrap}
+.lottery-entry-lead{margin:13px 0 0;max-width:520px;color:#5e7a8f;font-size:13.5px;line-height:1.9}
+.lottery-entry-prizes{list-style:none;display:flex;flex-wrap:wrap;gap:7px;margin:15px 0 0;padding:0}
+.lottery-entry-prizes li{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.76);border:1px solid #e8eef2;color:#49677c;font-size:12px;line-height:1.7}
+.lottery-entry-prizes b{color:#a6472f;font-weight:700}
+.lottery-entry-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:20px 0 0}
+.lottery-entry-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:11px 22px;border-radius:14px;background:linear-gradient(135deg,#c2543b 0%,#a63d29 55%,#8f2f20 100%);color:#fff7ec;font-size:14.5px;font-weight:700;letter-spacing:.03em;box-shadow:0 12px 26px rgba(155,57,40,.26),inset 0 1px 0 rgba(255,255,255,.24);transition:transform .2s,filter .2s,box-shadow .2s}
+.lottery-entry-cta:hover{filter:brightness(1.06);transform:translateY(-1px);box-shadow:0 16px 30px rgba(155,57,40,.32)}
+.lottery-entry-cta[data-locked="true"]{background:linear-gradient(135deg,#e9b477,#cf8f4d);color:#3a2412;box-shadow:0 10px 22px rgba(180,128,60,.22)}
+.lottery-entry-cta[data-locked="true"] .cta-arrow{display:none}
+.lottery-entry-cta .cta-label{display:inline-flex;align-items:center;gap:8px}
+.lottery-entry-meta{margin:0;font-size:12px;color:#7c8f9d;line-height:1.75}
+.lottery-entry-meta strong{color:#8f4a2f;font-weight:650}
+.lottery-entry-guide{position:relative;padding:18px 18px 16px;border-radius:20px;border:1px solid #e7e3d9;background:rgba(255,255,255,.72);box-shadow:inset 0 1px 0 #fff,0 8px 22px rgba(128,158,180,.08)}
+.guide-title{margin:0 0 10px;font-size:11.5px;font-weight:700;letter-spacing:.14em;color:#8f7457}
+.guide-step{display:flex;align-items:center;gap:11px;min-height:56px;padding:10px 11px;margin-top:7px;border-radius:14px;border:1px solid #e6eef3;background:#fbfdff;transition:border-color .25s,background-color .25s,transform .25s}
+.guide-step:hover{border-color:#e8cda6;background:#fffbf4;transform:translateX(2px)}
+.guide-step .step-no{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:11px;background:#eef6fb;color:#4f7890;font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;font-size:13px;font-weight:700;line-height:1}
+.guide-step .step-copy{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.5}
+.guide-step b{color:#3c5d74;font-size:13.5px;font-weight:650}
+.guide-step small{color:#8b9eac;font-size:11.5px;margin-top:1px}
+.guide-step .step-state{flex:none;font-size:11.5px;font-weight:650;color:#a6472f;white-space:nowrap}
+.guide-step.is-done{border-color:#e6d3b5;background:linear-gradient(135deg,#fffbf3,#fff5e6)}
+.guide-step.is-done .step-no{background:#f5dfbe;color:#7b4d20;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;font-size:14px}
+.guide-step.is-done .step-state{color:#8d5a2b}
+.guide-progress{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed #e2e8ec;font-size:11.5px;color:#8999a6;line-height:1.7}
+.guide-progress b{color:#8f4a2f;font-weight:650}
+.lottery-unlocked .guide-progress b{color:#3c7b5a}
+.lottery-toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,16px);z-index:160;max-width:min(520px,calc(100vw - 28px));padding:11px 18px;border-radius:999px;background:rgba(13,37,55,.94);color:#ffe7b3;font-size:13px;line-height:1.65;text-align:center;box-shadow:0 14px 36px rgba(4,20,32,.35);border:1px solid rgba(240,194,123,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.lottery-toast.is-show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){.lottery-entry-inner{grid-template-columns:1fr;gap:20px}}
+@media(max-width:720px){#lottery-entry{padding:26px 17px 22px;border-radius:22px}.lottery-entry-actions{gap:8px 10px}.lottery-entry-cta{width:100%;min-height:50px}.lottery-entry-meta{width:100%}.lottery-toast{bottom:94px;border-radius:18px;font-size:12.5px;padding:10px 14px}}
+@media(prefers-reduced-motion:reduce){.lottery-entry-cta,.guide-step,.lottery-toast{transition:none}}
+/* 元旦福利下滑提醒（进入主站后的动画提示；滚动到抽奖入口附近自动收起） */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.newyear-hint{position:fixed;right:84px;bottom:98px;z-index:150;display:flex;align-items:stretch;max-width:310px;border-radius:18px;border:1px solid #ecc994;background:linear-gradient(140deg,#fffaf1,#ffe8c8);box-shadow:0 16px 36px rgba(70,42,16,.24),inset 0 1px 0 #fff;opacity:0;transform:translateY(14px) scale(.96);pointer-events:none;transition:opacity .35s ease,transform .35s cubic-bezier(.2,.75,.25,1)}
+.newyear-hint[hidden]{display:none!important}
+.newyear-hint.is-show{opacity:1;transform:none;pointer-events:auto}
+.newyear-hint.is-show .hint-gift{animation:hintGift 1.8s ease-in-out infinite}
+.newyear-hint.is-show .hint-arrow{animation:hintArrow 1.4s ease-in-out infinite}
+.newyear-hint-main{position:relative;display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 10px 10px 14px;border:0;background:transparent;color:#4b2c14;font:inherit;text-align:left;cursor:pointer;border-radius:18px 0 0 18px;overflow:hidden;flex:1;min-width:0}
+.newyear-hint-main::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-18deg);animation:hintSheen 3.6s ease-in-out infinite;pointer-events:none}
+.hint-gift{position:relative;z-index:1;font-size:25px;line-height:1;flex:none;display:inline-flex}
+.hint-copy{position:relative;z-index:1;display:flex;flex-direction:column;line-height:1.45;min-width:0}
+.hint-copy strong{font-size:13.5px;font-weight:700;letter-spacing:.02em;color:#6a361a;white-space:nowrap}
+.hint-copy small{font-size:10.8px;color:#8b6a4a;white-space:nowrap}
+.hint-arrow{position:relative;z-index:1;flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#a6472f;color:#fff7ec;font-size:13px;font-weight:700}
+.newyear-hint-close{flex:none;align-self:flex-start;width:36px;min-height:44px;border:0;background:transparent;color:#9b7652;font-size:17px;line-height:1;cursor:pointer;border-radius:0 16px 16px 0}
+.newyear-hint-close:hover{color:#7a351d}
+@keyframes hintSheen{0%,55%{left:-60%}85%,100%{left:125%}}
+@keyframes hintGift{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(-2px)}}
+@keyframes hintArrow{0%,100%{transform:translateY(-1px)}50%{transform:translateY(3px)}}
+@media(max-width:720px){.newyear-hint{right:12px;left:12px;bottom:92px;max-width:none;border-radius:16px}.newyear-hint-main{padding:9px 8px 9px 12px}.hint-copy strong{font-size:13px}.hint-copy small{font-size:10.5px;white-space:normal}.newyear-hint-close{padding:0 8px;width:38px}}
+@media(prefers-reduced-motion:reduce){.newyear-hint,.newyear-hint-main::after,.hint-arrow{animation:none;transition:none}.newyear-hint.is-show .hint-gift{animation:none}}
+/* 开奖后首页直接显示中奖名单与查询（替换原入口内容） */
+#lottery-entry [hidden]{display:none!important}
+#lottery-entry.is-drawn{background:radial-gradient(520px 260px at 88% -10%,rgba(240,194,123,.32),transparent 70%),radial-gradient(420px 240px at 0% 110%,rgba(165,211,236,.36),transparent 70%),linear-gradient(125deg,rgba(255,252,246,.97),rgba(244,250,254,.95) 58%,rgba(255,243,228,.92))}
+.home-drawn{position:relative;z-index:1}
+.home-drawn-head{text-align:center;max-width:720px;margin:0 auto 18px}
+.home-drawn-head h2{margin:0;font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;font-size:clamp(1.7rem,2.8vw,2.2rem);font-weight:700;line-height:1.36;letter-spacing:.03em;color:#2f5169}
+.home-drawn-meta{margin:8px 0 0;color:#6d8699;font-size:12.5px;line-height:1.8}
+.home-drawn-meta b{color:#a6472f;font-weight:650}
+.home-winners{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.home-winner-group{padding:14px 15px 13px;border-radius:16px;border:1px solid #e3edf4;background:rgba(255,255,255,.84);min-width:0}
+.home-winner-group[data-tier="1"]{border-color:#ecd6b3;background:linear-gradient(160deg,#fffdf8,#fff7e9)}
+.home-winner-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.home-winner-badge{display:inline-flex;padding:3px 9px;border-radius:999px;background:#a6472f;color:#fff4e2;font-size:10.5px;font-weight:800;letter-spacing:.08em}
+.home-winner-group[data-tier="2"] .home-winner-badge{background:#f0d5cd;color:#7a3c2f}
+.home-winner-group[data-tier="3"] .home-winner-badge{background:#d9eaf1;color:#3a6378}
+.home-winner-count{font-size:10.5px;color:#8b9dab}
+.home-winner-group h3{margin:0 0 7px;font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;font-size:1.08rem;font-weight:700;color:#33556c;letter-spacing:.02em}
+.home-winner-group[data-tier="1"] h3{color:#5b3817}
+.home-winner-list{list-style:none;display:flex;flex-direction:column;gap:6px;margin:0;padding:0}
+.home-winner-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:9px;background:#f4fafd;border:1px solid #e5eff5;font-size:12.5px;line-height:1.5;min-width:0}
+.home-winner-group[data-tier="1"] .home-winner-list li{background:#fffaf0;border-color:#f0e0c6}
+.home-winner-who{font-weight:700;color:#31546b;word-break:break-all}
+.home-winner-group[data-tier="1"] .home-winner-who{color:#5b3817}
+.home-winner-qq{flex:none;font-size:11px;color:#8b9dab;font-variant-numeric:tabular-nums}
+.home-winner-list li.is-empty{justify-content:center;color:#a1b1be;font-size:11.5px;background:#fbfcfd;border-style:dashed}
+.home-query{margin:18px auto 0;max-width:620px;padding:16px 16px 14px;border-radius:16px;border:1px solid #e6e3d9;background:rgba(255,255,255,.78)}
+.home-query h3{margin:0;font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;font-size:1.1rem;font-weight:700;color:#33556c;letter-spacing:.02em}
+.home-query-tip{margin:3px 0 10px;color:#7e919f;font-size:11.5px;line-height:1.7}
+.home-query-form{display:flex;gap:8px;flex-wrap:wrap}
+.home-query-form input{flex:1 1 160px;min-width:0;height:44px;padding:0 12px;border:1px solid #c8deeb;border-radius:11px;background:#fbfdff;color:#24465d;font-size:14px;outline:none}
+.home-query-form input:focus{border-color:#4f8bae;box-shadow:0 0 0 3px rgba(104,159,194,.16)}
+.home-query-form button{flex:none;min-height:44px;padding:8px 22px;border:0;border-radius:11px;background:linear-gradient(135deg,#356c88,#204d66);color:#f2fbff;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.home-query-form button:disabled{opacity:.6;cursor:not-allowed}
+.home-query-msg{margin:8px 0 0;padding:8px 10px;border-radius:9px;border:1px solid #f0c9c1;background:#fdf3f0;color:#9d4339;font-size:12px;line-height:1.7}
+.home-query-result{margin-top:10px;padding:10px 12px;border-radius:11px;border:1px solid #d5e6f0;background:#f7fcff;color:#4c6a80;font-size:12.5px;line-height:1.75}
+.home-query-result strong{display:block;color:#31556c;font-size:13.5px;margin-bottom:2px}
+.home-query-result p{margin:0;font-size:12.3px;color:#6c8395;line-height:1.75}
+.home-query-result.is-win{border-color:#e7c58e;background:linear-gradient(155deg,#fffdf6,#ffefd5)}
+.home-query-result.is-win strong{color:#6b421b}
+.home-query-result.is-win p{color:#7c5c39}
+.home-query-result.is-miss strong{color:#506b7f}
+.home-query-result.is-none strong{color:#6f8493}
+.home-query-more{margin:10px 0 0;font-size:12px;text-align:right}
+.home-query-more a{color:#a6472f;font-weight:650}
+@media(max-width:720px){.home-winners{grid-template-columns:1fr;gap:9px}.home-drawn-head h2{font-size:1.55rem}.home-query{padding:14px 12px 12px}.home-query-form input{flex:1 1 120px;font-size:15px}}
+</style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://muyancos.cn/#website","url":"https://muyancos.cn/","name":"慕言的 COS 摄影","inLanguage":"zh-CN","publisher":{"@id":"https://muyancos.cn/#photographer"}},{"@type":"Person","@id":"https://muyancos.cn/#photographer","name":"慕言","url":"https://muyancos.cn/","jobTitle":"COS摄影师"},{"@type":"Service","@id":"https://muyancos.cn/#photography-service","name":"重庆COS摄影与后期服务","url":"https://muyancos.cn/#price","serviceType":["正片摄影","漫展场照","特效与合成后期"],"provider":{"@id":"https://muyancos.cn/#photographer"},"areaServed":{"@type":"City","name":"重庆"},"description":"提供正片、漫展场照、特效与合成后期服务，具体拍摄地点与档期以每次通知及双方沟通确认为准。"}]}
 </script>
@@ -136,6 +248,7 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
     <ul class="nav-links" id="navLinks" aria-label="主要导航">
       <li><a href="#works">客单</a></li>
       <li><a href="#price">价格</a></li>
+      <li><a href="lottery.html" class="nav-lottery-link" data-lottery-entry>元旦抽奖</a></li>
       <li><a href="#notes">须知</a></li>
       <li><a href="#contact">联系</a></li>
     </ul>
@@ -159,7 +272,7 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
     <span class="hero-rem" aria-hidden="true"><img src="images/rem-brand-avatar.webp" width="512" height="512" alt=""><i class="rem-bow"></i></span>
     <span class="hero-star star-one" aria-hidden="true">✧</span><span class="hero-star star-two" aria-hidden="true">✧</span>
   </div>
-  <div class="hero-tail"><p class="site-update">网站更新于 <time datetime="2026-12-22">2026年12月22日</time></p><a href="#works" class="scroll-hint">向下滚动 <span aria-hidden="true">↓</span></a></div>
+  <div class="hero-tail"><p class="site-update">网站更新于 <time datetime="2026-12-30">2026年12月30日</time></p><a href="#works" class="scroll-hint">向下滚动 <span aria-hidden="true">↓</span></a></div>
 </header>
 <main>
   <div class="service-intro service-lead">
@@ -181,7 +294,7 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
 </header>
     <div class="gallery-fallback">
       <p>作品切换暂未就绪，可以先直接查看作品，价格与联系方式仍可在下方阅读。</p>
-      <p><a href="images/works/hd-2e51bcc1dab564f3036bba26.jpg">查看外景作品 ↗</a><a href="images/works/hd-24bf8345a1125d9b7c65d70b.jpg">查看棚拍作品 ↗</a><a href="#contact">联系慕言</a></p>
+      <p><a href="images/works/hd-4094d4a07f86b459d87c496e.jpg">查看外景作品 ↗</a><a href="images/works/hd-fde982fb64e12f61aa2e3201.jpg">查看棚拍作品 ↗</a><a href="#contact">联系慕言</a></p>
     </div>
     <div class="work-panel active" data-w="zhengpian">
       <div class="cat-tabs" id="tabs-zhengpian">
@@ -381,6 +494,54 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
         <p class="fx-tip">具体价格私聊咨询</p>
       </div>
       <div class="price-booking-actions"><a class="booking-button price-booking-link" href="booking.html?type=effects&amp;from=price">填写后期意向<span aria-hidden="true">↗</span></a><a class="price-contact-link" href="#contact" data-booking-open aria-haspopup="dialog" aria-controls="bookingModal">有疑问？联系咨询</a></div>
+    </div>
+  </section>
+  <!-- 元旦抽奖入口：位于拍摄价格之后、拍摄须知（注意事项）之前；先看客单与价格再解锁 -->
+  <section id="lottery-entry" aria-labelledby="lottery-entry-title">
+    <div class="lottery-entry-inner">
+      <div class="lottery-entry-copy">
+        <p class="lottery-kicker"><span aria-hidden="true">✦</span> 2027 元旦特别企划 <span aria-hidden="true">✦</span></p>
+        <h2 id="lottery-entry-title">观看客单例图与价格，<em>即可参与抽奖</em></h2>
+        <p class="lottery-entry-lead">转发慕言动态广告，观看客单例图与拍摄价格后即可参与元旦抽奖，把新年的第一份好运带回家。</p>
+        <ul class="lottery-entry-prizes" aria-label="元旦抽奖奖项">
+          <li><b>一等奖</b> 免费正片 ×1</li>
+          <li><b>二等奖</b> 场照 A 套餐免费 ×2</li>
+          <li><b>三等奖</b> 奶茶一杯 ×3</li>
+        </ul>
+        <div class="lottery-entry-actions">
+          <a class="lottery-entry-cta" href="#lottery-entry" data-lottery-entry data-locked="true" aria-label="观看客单例图与拍摄价格后即可参与元旦抽奖"><span class="cta-label">观看客单与价格后参与</span><span class="cta-arrow" aria-hidden="true">→</span></a>
+          <p class="lottery-entry-meta">开奖时间 <strong data-lottery-home-draw>以抽奖页为准</strong><br>开奖后中奖名单脱敏公示</p>
+        </div>
+      </div>
+      <div class="lottery-entry-guide" aria-label="参与前先看这两项">
+        <p class="guide-title">参与前，先看这两项</p>
+        <a class="guide-step" href="#works" data-guide-step="works"><span class="step-no" aria-hidden="true">01</span><span class="step-copy"><b>客单例图</b><small>看看成片风格与质感</small></span><span class="step-state">去查看 →</span></a>
+        <a class="guide-step" href="#price" data-guide-step="price"><span class="step-no" aria-hidden="true">02</span><span class="step-copy"><b>拍摄价格</b><small>正片 / 场照 / 后期价目</small></span><span class="step-state">去查看 →</span></a>
+        <div class="guide-progress"><span>浏览进度 <b data-lottery-progress>已看 0 / 2</b></span><span data-lottery-status-text>观看客单例图与价格后即可参与抽奖</span></div>
+      </div>
+    </div>
+    <!-- 开奖后：首页直接显示脱敏中奖名单与查询（替换上面的入口内容） -->
+    <div class="home-drawn" id="homeDrawn" hidden>
+      <div class="home-drawn-head">
+        <p class="lottery-kicker"><span aria-hidden="true">✦</span> 2027 元旦抽奖 · 已开奖 <span aria-hidden="true">✦</span></p>
+        <h2 id="home-drawn-title">中奖名单已公布</h2>
+        <p class="home-drawn-meta"><span data-home-draw-time>—</span> 开奖 · 共 <b data-home-count>--</b> 人参与 · 名单脱敏公示</p>
+      </div>
+      <div class="home-winners" id="homeWinners"></div>
+      <div class="home-query">
+        <h3>查询我的中奖结果</h3>
+        <p class="home-query-tip">填写参与时的 CN 与 QQ 号。中奖者请截图本页，在开奖后 7 天内联系慕言核对转发记录并领奖。</p>
+        <form class="home-query-form" id="homeQueryForm" novalidate>
+          <label class="sr-only" for="homeQueryCn">CN（圈名）</label>
+          <input id="homeQueryCn" type="text" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="参与时的 CN（圈名）">
+          <label class="sr-only" for="homeQueryQq">QQ 号</label>
+          <input id="homeQueryQq" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" spellcheck="false" placeholder="参与时的 QQ 号">
+          <button type="submit" id="homeQueryBtn">查询</button>
+        </form>
+        <p class="home-query-msg" id="homeQueryError" role="alert" hidden></p>
+        <div class="home-query-result" id="homeQueryResult" role="status" aria-live="polite" hidden></div>
+        <p class="home-query-more"><a href="lottery.html#lookup">去完整活动页查询 / 看规则 →</a></p>
+      </div>
     </div>
   </section>
   <!-- 注意事项 -->
@@ -781,11 +942,255 @@ html.entry-boot:not(.entry-playing) #entryWelcome .entry-identity{animation:entr
 </div>
 
 <script src="ui-primitives.js?v=3.0" defer></script>
-<script src="image-sizes.js?v=gallery-1f1f20225d66" defer></script>
-<script src="site-engine.js?v=gallery-8ec209e46a08" defer></script>
+<script src="image-sizes.js?v=gallery-78a87c43f441" defer></script>
+<script src="site-engine.js?v=gallery-7491e372fb31" defer></script>
 <script src="rem-ui.js?v=3.0.11-b71fc789e83a" defer></script>
 <script src="booking-pickers.js?v=3.0.11-aedc2f15baf8" defer></script>
 <script src="booking.js?v=3.0.11-8e0045496034" defer></script>
 <script src="glass-motion.js?v=3.0.11-dcc1efc2a63d" defer></script>
+<aside class="newyear-hint" id="newyearHint" aria-label="元旦福利提醒" hidden>
+  <button type="button" class="newyear-hint-main" id="newyearHintGo">
+    <span class="hint-gift" aria-hidden="true">🎁</span>
+    <span class="hint-copy"><strong data-hint-title>元旦福利 · 下滑有抽奖</strong><small data-hint-sub>观看客单例图与价格后即可参与抽奖</small></span>
+    <span class="hint-arrow" aria-hidden="true">↓</span>
+  </button>
+  <button type="button" class="newyear-hint-close" id="newyearHintClose" aria-label="关闭元旦福利提醒">×</button>
+</aside>
+<p class="lottery-toast" id="lotteryToast" role="status" aria-live="polite"></p>
+<script id="lottery-entry-script">
+(function(){
+  'use strict';
+  var STORE_KEY='muyan:lottery-browse:v1';
+  var HINT_KEY='muyan:newyear-hint-dismissed:v1';
+  var entrySection=document.getElementById('lottery-entry');
+  if(!entrySection) return;
+  var reduce=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var done={works:false,price:false};
+  try{var saved=JSON.parse(localStorage.getItem(STORE_KEY)||'null'); if(saved&&typeof saved==='object'){done.works=saved.works===true;done.price=saved.price===true;}}catch(e){}
+  var toast=document.getElementById('lotteryToast');
+  var toastTimer=0;
+  function toastShow(msg){ if(!toast) return; toast.textContent=msg; toast.classList.add('is-show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){toast.classList.remove('is-show');},4000); }
+  function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify({works:done.works,price:done.price,updatedAt:Date.now()})); }catch(e){} }
+  function unlocked(){ return done.works&&done.price; }
+  var steps=document.querySelectorAll('[data-guide-step]');
+  function refreshUI(){
+    var count=(done.works?1:0)+(done.price?1:0);
+    var unlockedNow=unlocked();
+    document.documentElement.classList.toggle('lottery-unlocked', unlockedNow);
+    var progress=document.querySelector('[data-lottery-progress]');
+    if(progress) progress.textContent='已看 '+count+' / 2';
+    var statusEl=document.querySelector('[data-lottery-status-text]');
+    if(statusEl) statusEl.textContent=unlockedNow?'已看完，可以参与抽奖啦':'观看客单例图与价格后即可参与抽奖';
+    var cta=document.querySelector('.lottery-entry-cta');
+    if(cta){
+      if(unlockedNow){cta.setAttribute('data-locked','false'); cta.setAttribute('href','lottery.html'); cta.setAttribute('aria-label','去参与元旦抽奖'); cta.querySelector('.cta-label').textContent='去参与元旦抽奖';}
+      else {cta.setAttribute('data-locked','true'); cta.setAttribute('href','#lottery-entry'); cta.setAttribute('aria-label','观看客单例图与拍摄价格后即可参与元旦抽奖'); cta.querySelector('.cta-label').textContent='观看客单与价格后参与';}
+    }
+    for(var i=0;i<steps.length;i++){
+      var s=steps[i]; var key=s.getAttribute('data-guide-step'); var isDone=!!done[key];
+      s.classList.toggle('is-done', isDone);
+      var no=s.querySelector('.step-no');
+      if(no){ if(!no.getAttribute('data-orig')) no.setAttribute('data-orig', no.textContent); no.textContent=isDone?'✓':no.getAttribute('data-orig'); }
+      var st=s.querySelector('.step-state'); if(st) st.textContent=isDone?'已看过 ✓':'去查看 →';
+    }
+  }
+  function firstUnseen(){ if(!done.works) return {key:'works',el:document.getElementById('works'),name:'客单例图'}; if(!done.price) return {key:'price',el:document.getElementById('price'),name:'拍摄价格'}; return null; }
+  function guide(){
+    var next=firstUnseen();
+    if(!next){ refreshUI(); return; }
+    if(next.el&&next.el.scrollIntoView) next.el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+    toastShow('先看看'+next.name+'，再回来参与抽奖吧～');
+  }
+  function mark(key){ if(done[key]) return; done[key]=true; save(); refreshUI(); if(unlocked()) toastShow('已看完客单例图与价格，可以参与元旦抽奖：向下找到入口 →'); }
+  var targets=[{key:'works',el:document.getElementById('works')},{key:'price',el:document.getElementById('price')}];
+  // 只有把区块滚到视口上半部（确实开始浏览）才记为“看过”；首屏刚露出区块底部不算。
+  var checkScheduled=false;
+  function checkSeen(){
+    checkScheduled=false;
+    var vh=window.innerHeight||document.documentElement.clientHeight||0;
+    for(var i=0;i<targets.length;i++){
+      var t=targets[i]; if(!t.el||done[t.key]) continue;
+      var r=t.el.getBoundingClientRect();
+      var topLine=Math.min(vh*0.55,700);
+      var bottomLine=Math.max(60,vh*0.15);
+      if(r.top<=topLine&&r.bottom>bottomLine) mark(t.key);
+    }
+    if(entryIsNear()){ if(!hintDone){ hintDone=true; hideHint(); } }
+    else updateHint();
+  }
+  function scheduleCheck(){
+    if(checkScheduled) return;
+    checkScheduled=true;
+    if(window.requestAnimationFrame) requestAnimationFrame(checkSeen); else setTimeout(checkSeen,60);
+  }
+  window.addEventListener('scroll', scheduleCheck, {passive:true});
+  window.addEventListener('resize', scheduleCheck);
+  setTimeout(checkSeen, 80);
+  // 未解锁时，点击任何抽奖入口先引导查看客单例图与拍摄价格；解锁后正常跳转 lottery.html。
+  document.addEventListener('click', function(ev){
+    var target=ev.target;
+    var link=(target&&target.closest)?target.closest('a[data-lottery-entry]'):null;
+    if(!link||unlocked()) return;
+    ev.preventDefault();
+    guide();
+  }, true);
+
+  // ---------- 元旦福利动画提醒（进入主站后出现，提醒下滑有抽奖；到抽奖入口附近自动收起） ----------
+  var hint=document.getElementById('newyearHint'), hintGo=document.getElementById('newyearHintGo'), hintClose=document.getElementById('newyearHintClose');
+  var hintTitle=document.querySelector('[data-hint-title]'), hintSub=document.querySelector('[data-hint-sub]');
+  var hintDismissed=false; try{ hintDismissed=sessionStorage.getItem(HINT_KEY)==='1'; }catch(e){}
+  var hintReady=false, hintDone=false, hintTimer=0, homeDrawnState=false;
+  function updateHintCopy(){
+    if(!hintTitle||!hintSub) return;
+    if(homeDrawnState){ hintTitle.textContent='元旦抽奖已开奖'; hintSub.textContent='下滑看中奖名单，查询中奖结果'; }
+    else { hintTitle.textContent='元旦福利 · 下滑有抽奖'; hintSub.textContent='观看客单例图与价格后即可参与抽奖'; }
+  }
+  function entryIsNear(){
+    var r=entrySection.getBoundingClientRect();
+    var vh=window.innerHeight||document.documentElement.clientHeight||0;
+    return r.top<=vh*0.82;
+  }
+  function showHint(){
+    if(!hint) return;
+    clearTimeout(hintTimer);
+    if(!hint.hidden && hint.classList.contains('is-show')) return;
+    hint.hidden=false;
+    if(reduce){ hint.classList.add('is-show'); return; }
+    if(window.requestAnimationFrame) requestAnimationFrame(function(){ hint.classList.add('is-show'); }); else setTimeout(function(){hint.classList.add('is-show');},20);
+  }
+  function hideHint(){
+    if(!hint) return;
+    clearTimeout(hintTimer);
+    hint.classList.remove('is-show');
+    if(hint.hidden) return;
+    if(reduce){ hint.hidden=true; return; }
+    hintTimer=setTimeout(function(){ hint.hidden=true; }, 360);
+  }
+  function updateHint(){
+    if(!hint) return;
+    if(hintDismissed||hintDone||!hintReady||entryIsNear()){ hideHint(); return; }
+    showHint();
+  }
+  function dismissHint(){ hintDismissed=true; try{sessionStorage.setItem(HINT_KEY,'1');}catch(e){} hideHint(); }
+  // 福利提醒只负责“提醒下滑”：点击仅向下滚动一小段，不直接跳到抽奖入口或抽奖页。
+  if(hintGo) hintGo.addEventListener('click', function(){
+    var step=Math.max(360, Math.round((window.innerHeight||document.documentElement.clientHeight||700)*0.72));
+    window.scrollBy({top:step, behavior:reduce?'auto':'smooth'});
+    toastShow('继续下滑，观看客单例图与价格后即可参与抽奖～');
+  });
+  if(hintClose) hintClose.addEventListener('click', dismissHint);
+  setTimeout(function(){ hintReady=true; updateHint(); }, reduce?350:2000);
+
+  // ---------- 首页：实时开奖时间 / 参与人数；开奖后直接显示中奖名单与查询 ----------
+  var drawEls=document.querySelectorAll('[data-lottery-home-draw]');
+  var entryInner=entrySection.querySelector('.lottery-entry-inner');
+  var homeDrawn=document.getElementById('homeDrawn'), homeWinners=document.getElementById('homeWinners');
+  var homeQueryForm=document.getElementById('homeQueryForm'), homeQueryCn=document.getElementById('homeQueryCn'), homeQueryQq=document.getElementById('homeQueryQq');
+  var homeQueryBtn=document.getElementById('homeQueryBtn'), homeQueryError=document.getElementById('homeQueryError'), homeQueryResult=document.getElementById('homeQueryResult');
+  var homeQueryBusy=false, homeMetaTimer=0;
+  var HOME_PRIZES=[
+    {tier:1,label:'一等奖',name:'免费正片',count:1},
+    {tier:2,label:'二等奖',name:'场照 A 套餐免费',count:2},
+    {tier:3,label:'三等奖',name:'奶茶一杯',count:3}
+  ];
+  function fmt(ms){
+    try{
+      var parts=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms));
+      var get=function(t){for(var i=0;i<parts.length;i++){if(parts[i].type===t) return parts[i].value;} return '';};
+      return get('year')+'年'+get('month')+'月'+get('day')+'日 '+get('hour')+':'+get('minute');
+    }catch(e){ var d=new Date(ms+8*3600000); return d.getUTCFullYear()+'年'+(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日 '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0'); }
+  }
+  function renderHomeWinners(winners){
+    if(!homeWinners) return;
+    homeWinners.replaceChildren();
+    HOME_PRIZES.forEach(function(prize){
+      var group=document.createElement('section'); group.className='home-winner-group'; group.setAttribute('data-tier',String(prize.tier)); group.setAttribute('aria-label',prize.label+' · '+prize.name);
+      var head=document.createElement('div'); head.className='home-winner-head';
+      var badge=document.createElement('span'); badge.className='home-winner-badge'; badge.textContent=prize.label;
+      var cnt=document.createElement('span'); cnt.className='home-winner-count'; cnt.textContent=prize.count+' 名';
+      head.append(badge,cnt);
+      var name=document.createElement('h3'); name.textContent=prize.name;
+      var ul=document.createElement('ul'); ul.className='home-winner-list';
+      var rows=(Array.isArray(winners)?winners.filter(function(w){return w&&Number(w.tier)===prize.tier;}):[]);
+      rows.forEach(function(w){
+        var li=document.createElement('li');
+        var who=document.createElement('span'); who.className='home-winner-who'; who.textContent=(w.cn_masked||w.cn||'—');
+        var qq=document.createElement('span'); qq.className='home-winner-qq'; qq.textContent=(w.qq_masked||w.qq||'');
+        li.append(who,qq); ul.append(li);
+      });
+      for(var i=rows.length;i<prize.count;i++){ var empty=document.createElement('li'); empty.className='is-empty'; empty.textContent='空缺'; ul.append(empty); }
+      group.append(head,name,ul); homeWinners.append(group);
+    });
+  }
+  function showHomeDrawn(d){
+    homeDrawnState=true;
+    if(entryInner) entryInner.hidden=true;
+    if(homeDrawn) homeDrawn.hidden=false;
+    entrySection.classList.add('is-drawn');
+    var t=Date.parse(d.draw_at);
+    if(t&&isFinite(t)){
+      var txt=fmt(t);
+      for(var i=0;i<drawEls.length;i++) drawEls[i].textContent=txt;
+      var dd=homeDrawn?homeDrawn.querySelector('[data-home-draw-time]'):null; if(dd) dd.textContent=txt;
+    }
+    var hc=homeDrawn?homeDrawn.querySelector('[data-home-count]'):null;
+    if(hc && typeof d.participant_count==='number') hc.textContent=String(d.participant_count);
+    renderHomeWinners(d.winners);
+    updateHintCopy(); updateHint();
+  }
+  function homeError(msg){
+    if(!homeQueryError) return;
+    if(msg){ homeQueryError.textContent=msg; homeQueryError.hidden=false; } else { homeQueryError.textContent=''; homeQueryError.hidden=true; }
+  }
+  function homeNormCn(v){ var s=String(v==null?'':v); try{s=s.normalize('NFKC');}catch(e){} return s.replace(/\s+/g,' ').trim(); }
+  function renderHomeQuery(data){
+    if(!homeQueryResult) return;
+    var cls='is-miss', title='', text='';
+    if(!data.entered){ cls='is-none'; title='没有查到参与记录'; text='请核对 CN 与 QQ 是否与参与时一致；未参与则不参与本次抽奖。'; }
+    else if(data.winner){ cls='is-win'; title='恭喜中奖：'+(data.winner.label||'')+' · '+(data.winner.name||''); text='请截图保存本页，在开奖后 7 天内联系慕言（QQ 2745867337 / 微信 mi20180709）核对转发记录并领奖；逾期视为放弃、不顺延。'; }
+    else { title='这次没有中奖，感谢参与'; text='中奖名单已在上方公示，感谢你参与这次元旦抽奖。'; }
+    homeQueryResult.replaceChildren();
+    var strong=document.createElement('strong'); strong.textContent=title;
+    var p=document.createElement('p'); p.textContent=text;
+    homeQueryResult.append(strong,p); homeQueryResult.className='home-query-result '+cls; homeQueryResult.hidden=false;
+  }
+  if(homeQueryForm) homeQueryForm.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    if(homeQueryBusy) return;
+    homeError('');
+    var cn=homeNormCn(homeQueryCn.value), qq=String(homeQueryQq.value||'').trim();
+    if(!cn){ homeError('请填写参与时的 CN（圈名）。'); homeQueryCn.focus(); return; }
+    if(Array.from(cn).length>30){ homeError('CN 请控制在 30 个字符以内。'); homeQueryCn.focus(); return; }
+    if(!/^[1-9][0-9]{4,11}$/.test(qq)){ homeError('请填写 5–12 位数字的 QQ 号。'); homeQueryQq.focus(); return; }
+    homeQueryBusy=true; homeQueryBtn.disabled=true; homeQueryBtn.textContent='查询中…';
+    fetch('/api/public/lottery/lookup',{method:'POST',cache:'no-store',headers:{'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify({cn:cn,qq:qq})})
+      .then(function(r){ return r.json().catch(function(){return null;}).then(function(d){ return {status:r.status,data:d}; }); })
+      .then(function(res){
+        if(res.status===200&&res.data&&res.data.ok){ renderHomeQuery(res.data); }
+        else { homeError((res.data&&res.data.error)||(res.status===429?'查询太频繁，请稍后再试。':'查询失败，请稍后重试。')); }
+      })
+      .catch(function(){ homeError('查询失败：网络似乎开小差了，请稍后重试。'); })
+      .then(function(){ homeQueryBusy=false; homeQueryBtn.disabled=false; homeQueryBtn.textContent='查询'; });
+  });
+  function loadLotteryMeta(){
+    if(!window.fetch) return;
+    clearTimeout(homeMetaTimer);
+    fetch('/api/public/lottery',{cache:'no-store',headers:{'Accept':'application/json'}}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+      if(!d||!d.ok) return;
+      var t=Date.parse(d.draw_at);
+      if(t&&isFinite(t)){ for(var i=0;i<drawEls.length;i++) drawEls[i].textContent=fmt(t); }
+      if(d.status==='drawn'){ showHomeDrawn(d); return; }
+      if(!document.hidden) homeMetaTimer=setTimeout(loadLotteryMeta, 30000);
+    }).catch(function(){});
+  }
+  window.addEventListener('pageshow', function(){ refreshUI(); scheduleCheck(); updateHint(); loadLotteryMeta(); });
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden){ loadLotteryMeta(); scheduleCheck(); updateHint(); }
+  });
+  refreshUI();
+  updateHintCopy();
+  loadLotteryMeta();
+})();
+</script>
 </body>
 </html>
